@@ -11,7 +11,7 @@
 // integration, so this calls the Clerk backend SDK directly. Every failure is
 // non-fatal — the portal must still render without org branding.
 
-import { deriveAccentPalette, type AccentPalette } from "./accent-color.ts";
+import { cachedAccentHex, deriveAccentPalette, type AccentPalette } from "./accent-color.ts";
 
 export type FirmType = "consultant" | "operator" | "both";
 
@@ -81,7 +81,9 @@ export async function resolveOrgContext({
     }
 
     if (meta) {
-      const accent = (meta as any).accent_color ?? null;
+      // Only trust the cached accent while it still belongs to the current
+      // logo; otherwise leave it unset so the client re-extracts it.
+      const accent = cachedAccentHex(meta as any, ctx.imageUrl);
       ctx.accentPalette = accent ? deriveAccentPalette(accent) : null;
       ctx.isComped = (meta as any).comped === true;
       const teamType = (meta as any).team_type ?? null;

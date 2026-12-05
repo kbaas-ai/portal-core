@@ -21,7 +21,7 @@ interface Analytics {
 
 const CARD: React.CSSProperties = {
   padding: '1rem 1.1rem', background: 'var(--lp-white)',
-  border: '1px solid var(--lp-border)', borderRadius: 8,
+  border: '1px solid var(--lp-border)', borderRadius: 4,
 };
 const STAT: React.CSSProperties = { fontSize: '1.6rem', fontWeight: 700, color: 'var(--lp-text)', lineHeight: 1.1 };
 const LABEL: React.CSSProperties = {

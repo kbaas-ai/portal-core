@@ -208,6 +208,13 @@ export function accentColorHandler(_deps: TeamDeps) {
     if (value !== null && !/^#[0-9a-fA-F]{6}$/.test(value ?? "")) {
       return json({ error: "accent_color must be #RRGGBB or null" }, 400);
     }
+    // The logo URL the colour was read from. org-context only trusts the cache
+    // while this still matches the org logo (see cachedAccentHex). "manual" is
+    // reserved for hand-set accents and is not accepted from the client.
+    const source = body?.accent_source ?? null;
+    if (source !== null && (typeof source !== "string" || !/^https:\/\//.test(source) || source.length > 2048)) {
+      return json({ error: "accent_source must be an https URL or null" }, 400);
+    }
 
     const secretKey =
       (import.meta as any).env?.CLERK_SECRET_KEY ?? process.env.CLERK_SECRET_KEY;
@@ -218,7 +225,7 @@ export function accentColorHandler(_deps: TeamDeps) {
       const clerk = createClerkClient({ secretKey });
       const org = await clerk.organizations.getOrganization({ organizationId: orgId });
       await clerk.organizations.updateOrganization(orgId, {
-        publicMetadata: { ...(org.publicMetadata as object), accent_color: value },
+        publicMetadata: { ...(org.publicMetadata as object), accent_color: value, accent_source: source },
       });
     } catch (e: any) {
       return json({ error: e?.message ?? "update failed" }, 500);

@@ -91,3 +91,26 @@ export function deriveAccentPalette(hex: string): AccentPalette | null {
 export function isLowSaturation(rgb: RGB, threshold = 0.15): boolean {
   return saturation(rgb) < threshold;
 }
+
+/**
+ * The cached org accent to apply server-side, or null when it must be
+ * re-extracted from the logo.
+ *
+ * The client caches `accent_color` together with `accent_source` (the logo URL
+ * it was read from) on Clerk org publicMetadata. The cache is only trusted
+ * while that logo is still the org's logo, so changing the logo re-themes the
+ * portal on the next load. `accent_source: "manual"` pins a hand-set accent
+ * (for logos with no usable colour). A cache with no source predates this
+ * rule and is re-extracted once.
+ */
+export function cachedAccentHex(
+  meta: { accent_color?: unknown; accent_source?: unknown } | null | undefined,
+  currentLogoUrl: string | null,
+): string | null {
+  const color = meta?.accent_color;
+  if (typeof color !== 'string' || !hexToRgb(color)) return null;
+  const source = meta?.accent_source;
+  if (source === 'manual') return color;
+  if (typeof source === 'string' && currentLogoUrl && source === currentLogoUrl) return color;
+  return null;
+}

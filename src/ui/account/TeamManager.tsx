@@ -22,18 +22,18 @@ const TH: React.CSSProperties = {
   background: 'transparent',
 };
 const INPUT: React.CSSProperties = {
-  padding: '0.5rem 0.7rem', borderRadius: 7,
+  padding: '0.5rem 0.7rem', borderRadius: 4,
   border: '1px solid var(--lp-border)',
   background: 'var(--lp-white)', color: 'var(--lp-text)',
   fontFamily: 'inherit', fontSize: '0.875rem',
 };
 const BTN_PRIMARY: React.CSSProperties = {
-  padding: '0.5rem 1rem', borderRadius: 7, border: 'none',
+  padding: '0.5rem 1rem', borderRadius: 4, border: 'none',
   background: 'var(--lp-indigo)', color: '#fff',
   fontWeight: 600, cursor: 'pointer', fontSize: '0.875rem', fontFamily: 'inherit',
 };
 const BTN_GHOST: React.CSSProperties = {
-  padding: '0.3rem 0.65rem', borderRadius: 6,
+  padding: '0.3rem 0.65rem', borderRadius: 4,
   border: '1px solid var(--lp-border)',
   background: 'transparent', color: 'var(--lp-steel)',
   fontSize: '0.78rem', cursor: 'pointer', fontFamily: 'inherit',
@@ -102,7 +102,7 @@ export default function TeamManager({ seatPricing = null }: TeamManagerProps = {
   // Empty state: no active org.
   if (!data.org) {
     return (
-      <div style={{ padding: '2rem', background: 'var(--lp-white)', border: '1px solid var(--lp-border)', borderRadius: 8, textAlign: 'center' }}>
+      <div style={{ padding: '2rem', background: 'var(--lp-white)', border: '1px solid var(--lp-border)', borderRadius: 4, textAlign: 'center' }}>
         <p style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--lp-text)', margin: '0 0 0.4rem' }}>No team workspace</p>
         <p style={{ fontSize: '0.875rem', color: 'var(--lp-steel)', margin: '0 0 1rem' }}>
           Team workspaces let you share access with colleagues under one plan.
@@ -182,7 +182,7 @@ export default function TeamManager({ seatPricing = null }: TeamManagerProps = {
   return (
     <div>
       {/* ── Seat usage strip ── */}
-      <div style={{ padding: '1rem 1.1rem', background: 'var(--lp-white)', border: '1px solid var(--lp-border)', borderRadius: 8, marginBottom: '1.5rem' }}>
+      <div style={{ padding: '1rem 1.1rem', background: 'var(--lp-white)', border: '1px solid var(--lp-border)', borderRadius: 4, marginBottom: '1.5rem' }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '0.6rem' }}>
           <span style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--lp-text)' }}>{org.name}</span>
           <span style={{ fontSize: '0.8rem', color: 'var(--lp-steel)', fontFamily: 'var(--lp-font-mono)' }}>
@@ -223,7 +223,7 @@ export default function TeamManager({ seatPricing = null }: TeamManagerProps = {
 
       {/* ── Invite form (admins only) ── */}
       {isAdmin && (
-        <div style={{ padding: '1rem', background: 'var(--lp-white)', border: '1px solid var(--lp-border)', borderRadius: 8, marginBottom: '1.5rem' }}>
+        <div style={{ padding: '1rem', background: 'var(--lp-white)', border: '1px solid var(--lp-border)', borderRadius: 4, marginBottom: '1.5rem' }}>
           <h2 style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--lp-text)', margin: '0 0 0.6rem' }}>Invite a member</h2>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr auto auto', gap: '0.6rem' }}>
             <input value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} placeholder="person@company.com"

@@ -19,19 +19,19 @@ const TH: React.CSSProperties = {
   background: 'transparent',
 };
 const INPUT: React.CSSProperties = {
-  padding: '0.5rem 0.7rem', borderRadius: 7,
+  padding: '0.5rem 0.7rem', borderRadius: 4,
   border: '1px solid var(--lp-border)',
   background: 'var(--lp-white)', color: 'var(--lp-text)',
   fontFamily: 'inherit', fontSize: '0.875rem',
 };
 const BTN_PRIMARY: React.CSSProperties = {
-  padding: '0.5rem 1rem', borderRadius: 7, border: 'none',
+  padding: '0.5rem 1rem', borderRadius: 4, border: 'none',
   background: 'var(--lp-indigo)', color: '#fff',
   fontWeight: 600, cursor: 'pointer',
   fontSize: '0.875rem', fontFamily: 'inherit',
 };
 const BTN_GHOST: React.CSSProperties = {
-  padding: '0.3rem 0.65rem', borderRadius: 6,
+  padding: '0.3rem 0.65rem', borderRadius: 4,
   border: '1px solid var(--lp-border)',
   background: 'transparent', color: 'var(--lp-steel)',
   fontSize: '0.78rem', cursor: 'pointer', fontFamily: 'inherit',
@@ -119,7 +119,7 @@ export default function CompManager() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
         <h2 style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--lp-text)', margin: 0 }}>Grant a comp or trial</h2>
       </div>
-      <div style={{ padding: '1rem', background: 'var(--lp-white)', border: '1px solid var(--lp-border)', borderRadius: 8, marginBottom: '1.5rem' }}>
+      <div style={{ padding: '1rem', background: 'var(--lp-white)', border: '1px solid var(--lp-border)', borderRadius: 4, marginBottom: '1.5rem' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto auto', gap: '0.6rem', alignItems: 'center', marginBottom: '0.6rem' }}>
           <select value={kind} onChange={e => setKind(e.target.value as any)} style={INPUT}>
             <option value="user">By email</option>

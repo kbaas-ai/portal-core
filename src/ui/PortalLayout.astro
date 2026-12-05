@@ -209,7 +209,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
             ) : (
               <img src={brand.logoSrc} alt={brand.titleSuffix} class="portal-logo-img" />
             )}
-            {isSignedIn && (
+            {isSignedIn && brand.callout && (
               <div class="portal-logo-meta">
                 <span class="portal-logo-callout">{brand.callout}</span>
               </div>
@@ -451,17 +451,37 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
 
   /* See PublicLayout: <html> had no background, so navigation gaps flashed
      white against the portal ground. */
-  html { background: var(--portal-bg, #f9fafb); }
+  html { background: var(--portal-bg, #f3f3f3); }
+
+  /* Enterprise density (Lightning / NetSuite): a 14px root. Spacing across the
+     portal is in rem, so every page tightens together. 87.5% rather than 14px
+     so a user's browser font-size preference still scales it. */
+  html:has(.portal-body) { font-size: 87.5%; }
+
+  /* Real code keeps a monospace face; --lp-font-mono (below) no longer does,
+     because it was used as a costume for labels, not for code. */
+  .portal-body code, .portal-body pre, .portal-body kbd, .portal-body samp {
+    font-family: var(--portal-font-code);
+  }
 
   /* ── Design tokens ─────────────────────────────────────── */
   :root {
     /* Portal shell tokens */
-    --portal-bg:            #f9fafb;
+    /* Enterprise shell (spec 2026-12-04 A1): Lightning / NetSuite cues.
+       System font stack, light grey ground, white surfaces with 1px borders,
+       a navy global header band across the sidebar head and the top bar. */
+    --portal-font-sans:     -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --portal-font-code:     'Geist Mono', ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
+    --portal-header-bg:     #032D60;
+    --portal-header-line:   #021f43;
+    --portal-header-text:   #ffffff;
+    --portal-header-muted:  rgba(255, 255, 255, 0.78);
+    --portal-bg:            #f3f3f3;
     --portal-surface:       #ffffff;
-    --portal-border:        #e5e7eb;
-    --portal-text:          #111827;
-    --portal-text-muted:    #6b7280;
-    --portal-text-faint:    #9ca3af;
+    --portal-border:        #dddbda;
+    --portal-text:          #181818;
+    --portal-text-muted:    #54514d;
+    --portal-text-faint:    #706e6b;
     /* Accent is aliased to the canonical brand blue (--lp-indigo) so the shell
        and content surfaces share one accent. The per-org override on <html>
        sets both --lp-indigo and --portal-accent together; these defaults match
@@ -469,7 +489,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     --portal-accent:        var(--lp-indigo);
     --portal-accent-bg:     var(--lp-indigo-tint);
     --portal-hover-bg:      #f3f4f6;
-    --portal-font-mono:     'Geist Mono', 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    --portal-font-mono:     var(--portal-font-sans);
     --portal-sidebar-width: 240px;
     --portal-topbar-height: 56px;
 
@@ -486,7 +506,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     --lp-border2:      #C8CCDB;
     --lp-text:         #262A36;
     --lp-white:        #FFFFFF;
-    --lp-font-mono:    'Geist Mono', 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    --lp-font-mono:    var(--portal-font-sans);
   }
 
   /* ── Per-act accent system (Explore · Deliver · Review) ──────
@@ -495,18 +515,16 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
      share one colour language that still tracks the org logo theme. Any element
      carrying data-act (or a descendant) can read var(--act) / var(--act-tint).
      Falls back to the single accent where relative-colour syntax is absent. */
+  /* One accent everywhere (spec 2026-12-04 A1/A3): every act uses the org
+     accent, so a customer's brand colour carries through the whole portal.
+     The earlier hue-rotated Deliver/Review accents meant two of three groups
+     never showed the org's colour. */
   [data-act] { --act: var(--lp-indigo); --act-tint: var(--lp-indigo-tint); }
-  @supports (color: hsl(from white h s l)) {
-    [data-act="DELIVER"] { --act: hsl(from var(--lp-indigo) calc(h + 38) s l); }
-    [data-act="REVIEW"]  { --act: hsl(from var(--lp-indigo) calc(h - 48) s l); }
-  }
-  @supports (color: color-mix(in srgb, red, blue)) {
-    [data-act] { --act-tint: color-mix(in srgb, var(--act) 7%, var(--lp-white)); }
-  }
 
   /* ── Body ──────────────────────────────────────────────── */
   .portal-body {
-    font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: var(--portal-font-sans);
+    font-variant-numeric: tabular-nums;
     background: var(--portal-bg);
     color: var(--portal-text);
     min-height: 100vh;
@@ -543,7 +561,9 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     display: flex;
     align-items: center;
     padding: 0 1.25rem;
-    border-bottom: 1px solid var(--portal-border);
+    /* Head of the navy header band; lines up with .portal-topbar. */
+    background: var(--portal-header-bg);
+    border-bottom: 1px solid var(--portal-header-line);
     flex-shrink: 0;
     overflow: hidden;
   }
@@ -561,17 +581,23 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
   }
   /* Default KB logo (no org) */
   .portal-logo-img {
-    height: 30px;
+    height: 22px;
     width: auto;
     flex-shrink: 0;
     display: block;
+    /* The wordmark is dark ink; on the navy band it reads in white. */
+    filter: brightness(0) invert(1);
   }
   /* Org logo (replaces KB logo when org has image) */
   .portal-logo-org-img {
-    height: 30px;
+    height: 32px;
     width: auto;
-    max-width: 110px;
+    max-width: 120px;
     object-fit: contain;
+    /* Customer logos are drawn for white paper, so they sit on a white plate
+       rather than directly on the navy band. */
+    background: #ffffff;
+    padding: 3px 6px;
     border-radius: 4px;
     flex-shrink: 0;
     display: block;
@@ -584,11 +610,9 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     min-width: 0;
   }
   .portal-logo-callout {
-    font-size: 0.625rem;
+    font-size: 1rem;
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--lp-indigo);
+    color: var(--portal-header-text);
     line-height: 1.2;
     white-space: normal;
     word-break: break-word;
@@ -611,11 +635,8 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
   }
   .portal-nav-group:first-of-type { margin-top: 0.25rem; }
   .portal-nav-group-label {
-    font-family: var(--lp-font-mono);
-    font-size: 0.625rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 0.75rem;
+    font-weight: 600;
     color: var(--portal-text-faint);
     padding: 0.4rem 0.625rem 0.2rem;
     margin: 0;
@@ -625,13 +646,13 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     align-items: center;
     justify-content: space-between;
     padding: 0.5rem 0.625rem;
-    border-radius: 6px;
+    border-radius: 4px;
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--portal-text-muted);
     text-decoration: none;
     transition: background 0.1s, color 0.1s;
-    border-left: 2px solid transparent;
+    border-left: 3px solid transparent;
   }
   .portal-nav-item:hover {
     background: var(--portal-hover-bg);
@@ -646,7 +667,6 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
   /* Per-act tinting: the group label and the active item pick up their act's
      accent so the sidebar echoes the dashboard grid. EXPLORE resolves to the
      base accent, so it's unchanged. */
-  .portal-nav-group[data-act] .portal-nav-group-label { color: var(--act); }
   .portal-nav-group[data-act] .portal-nav-item--active {
     background: var(--act-tint);
     color: var(--act);
@@ -685,7 +705,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     align-items: center;
     justify-content: space-between;
     padding: 0.375rem 0.5rem;
-    border-radius: 5px;
+    border-radius: 4px;
     font-size: 0.8125rem;
     font-weight: 400;
     color: var(--portal-text-muted);
@@ -728,7 +748,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     align-items: center;
     justify-content: space-between;
     padding: 0.375rem 0.5rem;
-    border-radius: 5px;
+    border-radius: 4px;
     font-size: 0.8125rem;
     font-weight: 400;
     color: var(--portal-text-muted);
@@ -764,7 +784,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     gap: 0.625rem;
     padding: 0.75rem 0.625rem 0.5rem;
     margin-top: 0.375rem;
-    border-radius: 6px;
+    border-radius: 4px;
     border-top: 1px solid var(--portal-border);
   }
   .portal-legal-links {
@@ -795,7 +815,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     gap: 6px;
     margin: 0.5rem 0 0;
     padding: 0.5rem 0.75rem 0.6rem;
-    border-radius: 7px;
+    border-radius: 4px;
     background: #f1f3f6;
     box-shadow:
       inset 0 1px 3px rgba(0,0,0,0.10),
@@ -840,8 +860,9 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
   /* Top bar */
   .portal-topbar {
     height: var(--portal-topbar-height);
-    background: var(--portal-surface);
-    border-bottom: 1px solid var(--portal-border);
+    background: var(--portal-header-bg);
+    border-bottom: 1px solid var(--portal-header-line);
+    color: var(--portal-header-text);
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 1.5rem;
     position: sticky; top: 0; z-index: 10;
@@ -854,23 +875,24 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
   .portal-hamburger {
     display: none;
     background: transparent; border: none; cursor: pointer;
-    padding: 0.375rem; color: var(--portal-text-muted);
+    padding: 0.375rem; color: var(--portal-header-text);
     border-radius: 4px; line-height: 0;
   }
-  .portal-hamburger:hover { background: var(--portal-hover-bg); color: var(--portal-text); }
-  .portal-hamburger:focus-visible { outline: 2px solid var(--portal-accent); outline-offset: 2px; }
+  .portal-hamburger:hover { background: rgba(255, 255, 255, 0.12); }
+  .portal-hamburger:focus-visible { outline: 2px solid var(--portal-header-text); outline-offset: 2px; }
   .portal-topbar-wordmark {
     display: none;
     align-items: center;
   }
   .portal-topbar-logo-img {
-    height: 24px;
+    height: 20px;
     width: auto;
     display: block;
+    filter: brightness(0) invert(1);
   }
   .portal-topbar-title {
-    font-size: 0.9375rem; font-weight: 600;
-    color: var(--portal-text); letter-spacing: -0.01em;
+    font-size: 1rem; font-weight: 600;
+    color: var(--portal-header-text);
   }
   .portal-topbar-right {
     display: flex; align-items: center; gap: 0.5rem;
@@ -888,7 +910,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
   /* Tint the Clerk user avatar ring with the org accent. */
   .portal-topbar-right .cl-avatarBox,
   .portal-topbar-right .cl-userButtonAvatarBox {
-    box-shadow: 0 0 0 2px var(--lp-indigo);
+    box-shadow: 0 0 0 2px var(--portal-header-text);
     border-radius: 50%;
   }
   .portal-topbar-right .cl-userButtonTrigger:focus {
@@ -920,35 +942,34 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
   .portal-org-avatar {
     width: 28px;
     height: 28px;
-    border-radius: 6px;
+    border-radius: 4px;
     object-fit: cover;
     border: 1px solid var(--portal-border);
     flex-shrink: 0;
   }
   .portal-signin-link {
-    font-size: 0.875rem; font-weight: 500;
-    color: var(--portal-text-muted); text-decoration: none;
+    font-size: 0.875rem; font-weight: 600;
+    color: var(--portal-header-text); text-decoration: none;
   }
-  .portal-signin-link:hover { color: var(--portal-text); }
+  .portal-signin-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
   /* Help control in the top bar (replaces the old bottom-nav Help link). */
   .portal-help-link {
     display: inline-flex; align-items: center; justify-content: center;
     width: 30px; height: 30px;
     border-radius: 50%;
-    color: var(--portal-text-muted);
-    border: 1px solid var(--portal-border);
-    background: var(--portal-surface);
+    color: var(--portal-header-text);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    background: transparent;
     text-decoration: none;
-    transition: color 0.12s, border-color 0.12s, background 0.12s;
+    transition: background 0.12s, border-color 0.12s;
   }
   .portal-help-link:hover {
-    color: var(--portal-accent);
-    border-color: var(--portal-accent);
-    background: var(--portal-accent-bg);
+    background: rgba(255, 255, 255, 0.12);
+    border-color: var(--portal-header-text);
   }
   .portal-help-link:focus-visible {
-    outline: 2px solid var(--portal-accent); outline-offset: 2px;
+    outline: 2px solid var(--portal-header-text); outline-offset: 2px;
   }
   .portal-help-link svg { display: block; }
 
@@ -958,7 +979,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     display: inline-flex; align-items: center; gap: 6px;
     padding: 4px 7px; cursor: pointer;
     background: var(--lp-white); color: var(--lp-steel);
-    border: 1px solid var(--lp-border); border-radius: 6px;
+    border: 1px solid var(--lp-border); border-radius: 4px;
     font-family: var(--lp-font-mono); font-size: 11px; line-height: 1.4;
     transition: border-color 0.12s, color 0.12s;
   }
@@ -972,14 +993,14 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     position: absolute; top: calc(100% + 6px); right: 0; z-index: 50;
     min-width: 168px; margin: 0; padding: 4px; list-style: none;
     background: var(--lp-white);
-    border: 1px solid var(--lp-border); border-radius: 8px;
+    border: 1px solid var(--lp-border); border-radius: 4px;
     box-shadow: 0 8px 24px rgba(38, 42, 54, 0.12);
   }
   .lang-dd-item {
     display: flex; align-items: center; gap: 9px; width: 100%;
     padding: 7px 9px; cursor: pointer; text-align: left;
-    background: transparent; border: none; border-radius: 5px;
-    font-family: 'Instrument Sans', sans-serif; font-size: 13px;
+    background: transparent; border: none; border-radius: 4px;
+    font-family: var(--portal-font-sans); font-size: 13px;
     color: var(--lp-text);
   }
   .lang-dd-item:hover { background: var(--lp-bg); }
@@ -1084,7 +1105,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     position: relative;
     background: var(--lp-white);
     border: 1px solid var(--lp-border);
-    border-radius: 12px;
+    border-radius: 4px;
     padding: 2rem;
     width: 100%;
     max-width: 28rem;
@@ -1142,7 +1163,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     padding: 0.875rem 1rem;
     background: var(--lp-white);
     border: 1px solid var(--lp-border);
-    border-radius: 8px;
+    border-radius: 4px;
     cursor: pointer;
     text-align: left;
     transition: border-color 0.15s, background 0.15s;

@@ -19,13 +19,13 @@ const TH: React.CSSProperties = {
   background: 'transparent',
 };
 const INPUT: React.CSSProperties = {
-  padding: '0.5rem 0.7rem', borderRadius: 7,
+  padding: '0.5rem 0.7rem', borderRadius: 4,
   border: '1px solid var(--lp-border)',
   background: 'var(--lp-white)', color: 'var(--lp-text)',
   fontFamily: 'inherit', fontSize: '0.875rem',
 };
 const BTN_PRIMARY: React.CSSProperties = {
-  padding: '0.5rem 1rem', borderRadius: 7, border: 'none',
+  padding: '0.5rem 1rem', borderRadius: 4, border: 'none',
   background: 'var(--lp-indigo)', color: '#fff',
   fontWeight: 600, cursor: 'pointer',
   fontSize: '0.875rem', fontFamily: 'inherit',
