@@ -4,7 +4,8 @@
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-export const GRANT_TIERS = ['advisor', 'principal', 'team', 'enterprise'] as const;
+// Plans an admin can grant: Pro (slug 'team'), Business, Enterprise.
+export const GRANT_TIERS = ['team', 'business', 'enterprise'] as const;
 export type GrantTier = (typeof GRANT_TIERS)[number];
 export type GrantType = 'comp' | 'trial';
 

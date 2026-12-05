@@ -41,7 +41,10 @@ interface CompUser { id: string; email: string; tier: string; type: string; expi
 interface CompDomain { domain: string; tier: string; type: string; note: string | null; expires_at: string | null; created_at: string; clerk_org_id?: string | null; }
 interface ClerkComp { userId: string; email: string | null; tier: string; status: string | null; }
 
-const TIERS = ['advisor', 'principal', 'team', 'enterprise'];
+// Grantable plans; the internal slug for Pro is 'team'.
+const TIERS = ['team', 'business', 'enterprise'];
+const TIER_LABEL: Record<string, string> = { team: 'Pro', business: 'Business', enterprise: 'Enterprise', principal: 'Pro (legacy)', advisor: 'Pro (legacy)' };
+const tierLabel = (t: string) => TIER_LABEL[t] ?? t;
 
 function fmt(iso: string | null): string {
   if (!iso) return '-';
@@ -57,7 +60,7 @@ export default function CompManager() {
   const [loading, setLoading] = useState(true);
   const [kind, setKind] = useState<'user' | 'domain'>('user');
   const [target, setTarget] = useState('');
-  const [tier, setTier] = useState('principal');
+  const [tier, setTier] = useState('enterprise');
   const [type, setType] = useState<'comp' | 'trial'>('comp');
   const [expiresAt, setExpiresAt] = useState('');
   const [notes, setNotes] = useState('');
@@ -129,7 +132,7 @@ export default function CompManager() {
           <input value={target} onChange={e => setTarget(e.target.value)}
             placeholder={kind === 'user' ? 'person@company.com' : 'company.com'} style={INPUT} />
           <select value={tier} onChange={e => setTier(e.target.value)} style={INPUT}>
-            {TIERS.map(t => <option key={t} value={t}>{t}</option>)}
+            {TIERS.map(t => <option key={t} value={t}>{tierLabel(t)}</option>)}
           </select>
           <select value={type} onChange={e => setType(e.target.value as any)} style={INPUT}>
             <option value="comp">comp</option>
@@ -167,7 +170,7 @@ export default function CompManager() {
               {users.map(u => (
                 <tr key={u.id}>
                   <td style={CELL}>{u.email}</td>
-                  <td style={CELL}>{u.tier}</td>
+                  <td style={CELL}>{tierLabel(u.tier)}</td>
                   <td style={CELL}>{u.type}</td>
                   <td style={{ ...CELL, color: expired(u.expires_at) ? '#C0392B' : 'var(--lp-steel)' }}>{fmt(u.expires_at)}{expired(u.expires_at) ? ' (expired)' : ''}</td>
                   <td style={{ ...CELL, color: 'var(--lp-steel)' }}>{u.notes ?? '-'}</td>
@@ -185,7 +188,7 @@ export default function CompManager() {
               {domains.map(d => (
                 <tr key={d.domain}>
                   <td style={CELL}>{d.domain}</td>
-                  <td style={CELL}>{d.tier}</td>
+                  <td style={CELL}>{tierLabel(d.tier)}</td>
                   <td style={CELL}>{d.type}</td>
                   <td style={{ ...CELL, color: expired(d.expires_at) ? '#C0392B' : 'var(--lp-steel)' }}>{fmt(d.expires_at)}{expired(d.expires_at) ? ' (expired)' : ''}</td>
                   <td style={{ ...CELL, color: 'var(--lp-steel)', fontFamily: 'var(--portal-font-code, monospace)', fontSize: '0.75rem' }}>{d.clerk_org_id ?? '-'}</td>
@@ -209,7 +212,7 @@ export default function CompManager() {
               {clerkComps.map(c => (
                 <tr key={c.userId}>
                   <td style={CELL}>{c.email ?? c.userId}</td>
-                  <td style={CELL}>{c.tier}</td>
+                  <td style={CELL}>{tierLabel(c.tier)}</td>
                   <td style={{ ...CELL, color: 'var(--lp-steel)' }}>{c.status ?? '-'}</td>
                   <td style={{ ...CELL, textAlign: 'right' }}><button onClick={() => clearClerk(c.userId, c.email)} style={{ ...BTN_GHOST, color: '#C0392B' }}>Clear</button></td>
                 </tr>
