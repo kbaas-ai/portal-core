@@ -318,9 +318,9 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
             <a href={l.href} class="portal-trust-link" set:html={l.label} />
           ))}
         </div>
-        <a href={poweredByHref} target="_blank" rel="noopener noreferrer" class="portal-powered-by">
+        <a href={poweredByHref} target="_blank" rel="noopener noreferrer" class="portal-powered-by" aria-label={`Powered by ${poweredByLabel}`}>
           <span class="portal-powered-by-label">Powered by</span>
-          <img src={brand.poweredBySrc ?? brand.wordmarkSrc} alt={poweredByLabel} class="portal-sidebar-logo-img" />
+          <img src={brand.poweredBySrc ?? brand.wordmarkSrc} alt="" class="portal-sidebar-logo-img" />
         </a>
       </div>
 
@@ -809,38 +809,33 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
   .portal-trust-link:hover {
     color: var(--portal-text);
   }
+  /* Quiet attribution line: label and mark on one row, no plate. */
   .portal-powered-by {
     display: flex;
-    flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 6px;
     margin: 0.5rem 0 0;
-    padding: 0.5rem 0.75rem 0.6rem;
-    border-radius: 4px;
-    background: #f1f3f6;
-    box-shadow:
-      inset 0 1px 3px rgba(0,0,0,0.10),
-      inset 0 0 0 1px rgba(0,0,0,0.06);
+    padding: 0.25rem 0.5rem;
     text-decoration: none;
-    cursor: pointer;
-    transition: background 0.15s;
+    opacity: 0.55;
+    transition: opacity 0.15s;
   }
-  .portal-powered-by:hover {
-    background: #eaecf1;
+  .portal-powered-by:hover,
+  .portal-powered-by:focus-visible {
+    opacity: 0.9;
   }
   .portal-powered-by-label {
     font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-weight: 400;
     color: var(--portal-text-faint);
     line-height: 1;
   }
   .portal-sidebar-logo-img {
-    height: 18px;
+    height: 11px;
     width: auto;
     display: block;
-    filter: grayscale(1) opacity(0.4);
+    filter: grayscale(1);
   }
 
   /* Backdrop */
