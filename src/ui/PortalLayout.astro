@@ -47,6 +47,8 @@ export interface PortalOrgContext {
   imageUrl?: string | null;
   name?: string | null;
   accentPalette?: AccentPalette | null;
+  /** false = paint the accent but let the client re-check it once. */
+  accentSettled?: boolean;
   isComped?: boolean;
 }
 
@@ -136,7 +138,7 @@ const defaultLockHref = isTenant ? '/start' : '/pricing?upgrade=principal';
 ---
 
 <!DOCTYPE html>
-<html lang={lang} style={accentPalette ? `--lp-indigo:${accentPalette.accent};--lp-indigo-deep:${accentPalette.deep};--lp-indigo-tint:${accentPalette.tint};--portal-accent:${accentPalette.accent};--portal-accent-bg:${accentPalette.tint}` : undefined} data-accent-cached={accentPalette ? "1" : undefined}>
+<html lang={lang} style={accentPalette ? `--lp-indigo:${accentPalette.accent};--lp-indigo-deep:${accentPalette.deep};--lp-indigo-tint:${accentPalette.tint};--portal-accent:${accentPalette.accent};--portal-accent-bg:${accentPalette.tint}` : undefined} data-accent-cached={accentPalette && org.accentSettled !== false ? "1" : undefined}>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />

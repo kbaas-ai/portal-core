@@ -11,7 +11,7 @@
 // integration, so this calls the Clerk backend SDK directly. Every failure is
 // non-fatal — the portal must still render without org branding.
 
-import { cachedAccentHex, deriveAccentPalette, type AccentPalette } from "./accent-color.ts";
+import { displayAccent, deriveAccentPalette, type AccentPalette } from "./accent-color.ts";
 
 export type FirmType = "consultant" | "operator" | "both";
 
@@ -19,6 +19,8 @@ export interface OrgContext {
   imageUrl: string | null;
   name: string | null;
   accentPalette: AccentPalette | null;
+  /** False when the painted accent still needs a client re-check (legacy cache). */
+  accentSettled: boolean;
   firmType: FirmType | null;
   isComped: boolean;
   /** True when the org exists but has no team_type set yet. */
@@ -29,6 +31,7 @@ export const EMPTY_ORG_CONTEXT: OrgContext = {
   imageUrl: null,
   name: null,
   accentPalette: null,
+  accentSettled: false,
   firmType: null,
   isComped: false,
   needsWorkspaceSetup: false,
@@ -82,9 +85,11 @@ export async function resolveOrgContext({
 
     if (meta) {
       // Only trust the cached accent while it still belongs to the current
-      // logo; otherwise leave it unset so the client re-extracts it.
-      const accent = cachedAccentHex(meta as any, ctx.imageUrl);
-      ctx.accentPalette = accent ? deriveAccentPalette(accent) : null;
+      // logo; a stale one is dropped so the client re-extracts it. A legacy
+      // cache (no accent_source) paints but stays unsettled for one re-check.
+      const accent = displayAccent(meta as any, ctx.imageUrl);
+      ctx.accentPalette = accent ? deriveAccentPalette(accent.hex) : null;
+      ctx.accentSettled = accent?.settled ?? false;
       ctx.isComped = (meta as any).comped === true;
       const teamType = (meta as any).team_type ?? null;
       ctx.needsWorkspaceSetup = teamType === null;

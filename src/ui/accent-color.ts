@@ -114,3 +114,18 @@ export function cachedAccentHex(
   if (typeof source === 'string' && currentLogoUrl && source === currentLogoUrl) return color;
   return null;
 }
+
+/**
+ * What to paint now, and whether the client still needs to re-check it.
+ * A cache written before accent_source existed still paints (no flash of the
+ * default colour) but is not settled, so the extractor runs once and stamps it.
+ */
+export function displayAccent(meta: { accent_color?: unknown; accent_source?: unknown } | null | undefined, currentLogoUrl: string | null): { hex: string; settled: boolean } | null {
+  const current = cachedAccentHex(meta, currentLogoUrl);
+  if (current) return { hex: current, settled: true };
+  const color = meta?.accent_color;
+  if (meta && meta.accent_source === undefined && typeof color === 'string' && hexToRgb(color)) {
+    return { hex: color, settled: false };
+  }
+  return null;
+}
