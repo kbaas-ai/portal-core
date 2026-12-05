@@ -11,7 +11,7 @@ const CELL: React.CSSProperties = {
 const TH: React.CSSProperties = {
   ...CELL,
   fontWeight: 600,
-  fontSize: '0.7rem',
+  fontSize: '0.75rem',
   textTransform: 'uppercase',
   letterSpacing: '0.06em',
   color: 'var(--lp-steel)',
@@ -19,25 +19,25 @@ const TH: React.CSSProperties = {
   background: 'transparent',
 };
 const INPUT: React.CSSProperties = {
-  padding: '0.5rem 0.7rem', borderRadius: 7,
+  padding: '0.5rem 0.7rem', borderRadius: 4,
   border: '1px solid var(--lp-border)',
   background: 'var(--lp-white)', color: 'var(--lp-text)',
   fontFamily: 'inherit', fontSize: '0.875rem', width: '100%', boxSizing: 'border-box',
 };
 const BTN_PRIMARY: React.CSSProperties = {
-  padding: '0.5rem 1rem', borderRadius: 7, border: 'none',
+  padding: '0.5rem 1rem', borderRadius: 4, border: 'none',
   background: 'var(--lp-indigo)', color: '#fff',
   fontWeight: 600, cursor: 'pointer',
   fontSize: '0.875rem', fontFamily: 'inherit',
 };
 const BTN_GHOST: React.CSSProperties = {
-  padding: '0.3rem 0.65rem', borderRadius: 6,
+  padding: '0.3rem 0.65rem', borderRadius: 4,
   border: '1px solid var(--lp-border)',
   background: 'transparent', color: 'var(--lp-steel)',
   fontSize: '0.78rem', cursor: 'pointer', fontFamily: 'inherit',
 };
 const LABEL: React.CSSProperties = {
-  fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em',
+  fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.06em',
   color: 'var(--lp-steel)', fontFamily: 'var(--lp-font-mono)', marginBottom: '0.25rem', display: 'block',
 };
 
@@ -125,7 +125,7 @@ export default function TenantManager() {
         {editingId && <button onClick={cancelEdit} style={BTN_GHOST}>+ New tenant</button>}
       </div>
 
-      <div style={{ padding: '1rem', background: 'var(--lp-white)', border: '1px solid var(--lp-border)', borderRadius: 8, marginBottom: '1.5rem' }}>
+      <div style={{ padding: '1rem', background: 'var(--lp-white)', border: '1px solid var(--lp-border)', borderRadius: 4, marginBottom: '1.5rem' }}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
           <div>
             <label style={LABEL}>Slug *</label>

@@ -109,7 +109,7 @@ export function compsCreateHandler(_deps: AdminDeps) {
       action: "grant.create",
       targetKind: g.kind,
       targetId: g.kind === "user" ? g.email : g.domain,
-      details: { tier: g.tier, type: g.type, expires_at: g.expires_at },
+      details: { tier: g.tier, type: g.type, expires_at: g.expires_at, ...(g.clerk_org_id ? { clerk_org_id: g.clerk_org_id } : {}) },
     });
     return json({ ok: true }, 201);
   };

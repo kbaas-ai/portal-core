@@ -17,13 +17,16 @@ export type PaidTierSlug = Exclude<TierSlug, "free">;
 
 // AnyTierSlug extends TierSlug with "team" for team/org accounts and
 // "enterprise" for enterprise accounts (superset of team — same access + extras).
-export type AnyTierSlug = TierSlug | "team" | "enterprise";
+export type AnyTierSlug = TierSlug | "team" | "business" | "enterprise";
+
+/** The four plans sold (spec 2026-12-04 pricing): what a tier slug buys. */
+export type SoldPlan = "free" | "pro" | "business" | "enterprise";
 
 export type TierStatus = "active" | "retired" | "hidden";
 
 export type Pricing =
   | { kind: "flat"; monthlyCents: number; annualCents?: number }
-  | { kind: "seat"; seatCents: number; baseCents?: number; minSeats: number; interval: "year" }
+  | { kind: "seat"; seatCents: number; baseCents?: number; minSeats: number; maxSeats?: number; interval: "year" }
   | { kind: "custom" }
   | { kind: "free" };
 
@@ -70,22 +73,33 @@ export const TIERS: readonly TierConfig[] = [
       "Advisor: 50 queries/month and the full practitioner content library.",
   },
   {
-    slug: "principal", displayName: "Principal", status: "active",
+    // Retired 2026-12-04 (Pro / Business / Enterprise). Existing subscribers keep
+    // access and read as Pro.
+    slug: "principal", displayName: "Pro", status: "retired",
     ...flat(9900), monthlyQueryLimit: 9999, unlocksProContent: true,
     stripeProductDescription:
       "Principal: unlimited queries, full content library, and every practitioner skill.",
   },
   {
-    slug: "team", displayName: "Team", status: "active",
-    pricing: { kind: "seat", seatCents: 70800, minSeats: 5, interval: "year" }, // $59/user/mo × 12
+    // Sold as "Pro" (spec 2026-12-04). The slug stays "team" so existing
+    // Stripe subscriptions, comps and Clerk metadata keep working.
+    slug: "team", displayName: "Pro", status: "active",
+    pricing: { kind: "seat", seatCents: 10800, minSeats: 1, maxSeats: 10, interval: "year" }, // $9/user/mo × 12
     monthlyQueryLimit: 9999, unlocksProContent: true,
     stripeProductDescription:
-      "Team: everything in Principal plus collaboration, API, Lessons Learned, onboarding pathways, and private-vault distillation. Billed annually per seat.",
+      "Pro: tools, projects and engagements, and a shared workspace for 1-10 users. Billed yearly per user.",
   },
   {
-    // Retired 2026-09-03: folded into Team. Slug kept for existing
-    // enterprise-comped orgs; every gate treats it as Team.
-    slug: "enterprise", displayName: "Team", status: "retired",
+    slug: "business", displayName: "Business", status: "active",
+    pricing: { kind: "seat", seatCents: 22800, minSeats: 3, interval: "year" }, // $19/user/mo × 12
+    monthlyQueryLimit: 9999, unlocksProContent: true,
+    stripeProductDescription:
+      "Business: everything in Pro plus integrations, project reporting and automated exports, Microsoft 365 and Teams, and skills tracking. Billed yearly per user, 3+ users.",
+  },
+  {
+    // Quoted per customer: SSO, uploads and knowledge distillation, dedicated
+    // tenant, custom apps. Not sold through checkout.
+    slug: "enterprise", displayName: "Enterprise", status: "active",
     pricing: { kind: "custom" }, monthlyQueryLimit: 9999, unlocksProContent: true,
     skipStripe: true,
   },
@@ -97,6 +111,13 @@ export function displayPriceCentsFor(t: TierConfig): number | null {
     case "seat": return t.pricing.seatCents;
     default:     return null;
   }
+}
+
+/** Whether a seat count is within the plan's bounds (Pro 1-10, Business 3+). */
+export function seatsAllowed(t: TierConfig, seats: number): boolean {
+  if (t.pricing.kind !== "seat" || !Number.isInteger(seats)) return false;
+  if (seats < Math.max(1, t.pricing.minSeats)) return false;
+  return t.pricing.maxSeats == null || seats <= t.pricing.maxSeats;
 }
 
 export function seatTotalCents(t: TierConfig, seats: number): number {
@@ -114,18 +135,17 @@ export function seatPriceEnvVar(slug: string): string {
   return `STRIPE_PRICE_SC_${slug.toUpperCase()}_SEAT_ANNUAL`;
 }
 
-export const isSellable  = (t: TierConfig): boolean => t.status === "active";
+// Self-serve checkout only; Enterprise is displayed but quoted.
+export const isSellable  = (t: TierConfig): boolean => t.status === "active" && t.pricing.kind !== "custom";
 export const isDisplayed = (t: TierConfig): boolean => t.status === "active";
 
 export function getTierDisplayName(slug: TierSlug | string): string {
   // Canonical slugs
-  if (slug === "advisor") return "Advisor";
-  if (slug === "principal") return "Principal";
-  if (slug === "team") return "Team";
-  if (slug === "enterprise") return "Team"; // folded into Team 2026-09-03
-  // Legacy slug display names
-  if (slug === "starter" || slug === "standard" || slug === "pro") return "Advisor";
-  if (slug === "unlimited") return "Principal";
+  // Plans as sold from 2026-12-04: every individual or team slug reads as Pro.
+  const plan = planForTier(slug);
+  if (plan === "pro") return "Pro";
+  if (plan === "business") return "Business";
+  if (plan === "enterprise") return "Enterprise";
   const match = TIERS.find((t) => t.slug === slug);
   return match?.displayName ?? "Free Trial";
 }
@@ -135,7 +155,7 @@ export function getTierDisplayName(slug: TierSlug | string): string {
 // callers must persist the canonical form so reads stay unambiguous. Use this
 // to validate any hand-set or scripted tier write.
 export const WRITABLE_TIER_SLUGS = [
-  "free", "advisor", "principal", "team", "enterprise",
+  "free", "advisor", "principal", "team", "business", "enterprise",
 ] as const satisfies readonly AnyTierSlug[];
 
 export function isWritableTierSlug(slug: string): slug is AnyTierSlug {
@@ -164,6 +184,7 @@ export function normalizeTierSlug(slug: string): AnyTierSlug {
   if (slug === "unlimited") return "principal";
   if (slug === "paid") return "advisor"; // binary paid fallback — preserves minimum paid access
   if (slug === "team") return "team";
+  if (slug === "business") return "business";
   if (slug === "enterprise") return "enterprise";
   const known = new Set<string>(["free", "advisor", "principal", "team"]);
   return (known.has(slug) ? slug : "free") as AnyTierSlug;
@@ -175,4 +196,25 @@ export function stripeMetadataFor(t: TierConfig): Record<string, string> {
     monthly_query_limit: String(t.monthlyQueryLimit),
     unlocks_pro_content: String(t.unlocksProContent),
   };
+}
+
+/**
+ * The plan a tier slug buys. Individual and legacy paid slugs (advisor,
+ * principal, starter, …) and "team" all read as Pro; unknown slugs grant
+ * nothing.
+ */
+export function planForTier(slug: string | null | undefined): SoldPlan {
+  if (!slug) return "free";
+  const n = normalizeTierSlug(slug);
+  if (n === "enterprise") return "enterprise";
+  if (n === "business") return "business";
+  if (n === "team" || n === "principal" || n === "advisor") return "pro";
+  return "free";
+}
+
+const PLAN_RANK: Record<SoldPlan, number> = { free: 0, pro: 1, business: 2, enterprise: 3 };
+
+/** True when the slug's plan is at least `min`. */
+export function planAtLeast(slug: string | null | undefined, min: SoldPlan): boolean {
+  return PLAN_RANK[planForTier(slug)] >= PLAN_RANK[min];
 }

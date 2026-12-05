@@ -21,11 +21,11 @@ interface Analytics {
 
 const CARD: React.CSSProperties = {
   padding: '1rem 1.1rem', background: 'var(--lp-white)',
-  border: '1px solid var(--lp-border)', borderRadius: 8,
+  border: '1px solid var(--lp-border)', borderRadius: 4,
 };
 const STAT: React.CSSProperties = { fontSize: '1.6rem', fontWeight: 700, color: 'var(--lp-text)', lineHeight: 1.1 };
 const LABEL: React.CSSProperties = {
-  fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em',
+  fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.06em',
   color: 'var(--lp-steel)', fontFamily: 'var(--lp-font-mono)', marginTop: '0.4rem',
 };
 const SUB: React.CSSProperties = { fontSize: '0.78rem', color: 'var(--lp-steel)', marginTop: '0.3rem' };
@@ -54,7 +54,7 @@ const LIST_ITEM: React.CSSProperties = {
   borderBottom: '1px solid var(--lp-border)', display: 'flex', gap: '0.6rem', alignItems: 'baseline',
 };
 const LIST_META: React.CSSProperties = {
-  fontSize: '0.68rem', color: 'var(--lp-steel-lt)', fontFamily: 'var(--lp-font-mono)',
+  fontSize: '0.75rem', color: 'var(--lp-steel-lt)', fontFamily: 'var(--lp-font-mono)',
   textTransform: 'uppercase', whiteSpace: 'nowrap',
 };
 

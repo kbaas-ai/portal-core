@@ -11,7 +11,7 @@ const CELL: React.CSSProperties = {
 const TH: React.CSSProperties = {
   ...CELL,
   fontWeight: 600,
-  fontSize: '0.7rem',
+  fontSize: '0.75rem',
   textTransform: 'uppercase',
   letterSpacing: '0.06em',
   color: 'var(--lp-steel)',
@@ -75,7 +75,7 @@ export default function AuditLog() {
           onClick={load}
           disabled={loading}
           style={{
-            padding: '0.4rem 0.85rem', borderRadius: 7,
+            padding: '0.4rem 0.85rem', borderRadius: 4,
             border: '1px solid var(--lp-border)', background: 'var(--lp-white)',
             color: 'var(--lp-text)', cursor: 'pointer', fontSize: '0.8rem',
             fontFamily: 'inherit', opacity: loading ? 0.5 : 1,

@@ -91,3 +91,41 @@ export function deriveAccentPalette(hex: string): AccentPalette | null {
 export function isLowSaturation(rgb: RGB, threshold = 0.15): boolean {
   return saturation(rgb) < threshold;
 }
+
+/**
+ * The cached org accent to apply server-side, or null when it must be
+ * re-extracted from the logo.
+ *
+ * The client caches `accent_color` together with `accent_source` (the logo URL
+ * it was read from) on Clerk org publicMetadata. The cache is only trusted
+ * while that logo is still the org's logo, so changing the logo re-themes the
+ * portal on the next load. `accent_source: "manual"` pins a hand-set accent
+ * (for logos with no usable colour). A cache with no source predates this
+ * rule and is re-extracted once.
+ */
+export function cachedAccentHex(
+  meta: { accent_color?: unknown; accent_source?: unknown } | null | undefined,
+  currentLogoUrl: string | null,
+): string | null {
+  const color = meta?.accent_color;
+  if (typeof color !== 'string' || !hexToRgb(color)) return null;
+  const source = meta?.accent_source;
+  if (source === 'manual') return color;
+  if (typeof source === 'string' && currentLogoUrl && source === currentLogoUrl) return color;
+  return null;
+}
+
+/**
+ * What to paint now, and whether the client still needs to re-check it.
+ * A cache written before accent_source existed still paints (no flash of the
+ * default colour) but is not settled, so the extractor runs once and stamps it.
+ */
+export function displayAccent(meta: { accent_color?: unknown; accent_source?: unknown } | null | undefined, currentLogoUrl: string | null): { hex: string; settled: boolean } | null {
+  const current = cachedAccentHex(meta, currentLogoUrl);
+  if (current) return { hex: current, settled: true };
+  const color = meta?.accent_color;
+  if (meta && meta.accent_source === undefined && typeof color === 'string' && hexToRgb(color)) {
+    return { hex: color, settled: false };
+  }
+  return null;
+}

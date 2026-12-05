@@ -1,5 +1,5 @@
 import { createClerkClient } from "@clerk/backend";
-import { TIERS, normalizeTierSlug, type TierSlug, type AnyTierSlug } from "./tiers.js";
+import { TIERS, normalizeTierSlug, planAtLeast, type TierSlug, type AnyTierSlug } from "./tiers.js";
 
 export type ContentTier = "free" | "paid";
 export type PlanSlug = "paid";
@@ -294,14 +294,14 @@ export async function getUserPlan(auth: ClerkAuth, cfg: TopicConfig): Promise<"p
 }
 
 const KNOWN_TIER_SLUGS: ReadonlySet<AnyTierSlug> = new Set<AnyTierSlug>([
-  "free", "advisor", "principal", "starter", "standard", "pro", "unlimited", "team", "enterprise",
+  "free", "advisor", "principal", "starter", "standard", "pro", "unlimited", "team", "business", "enterprise",
 ]);
 
 // Access ordering for resolving the effective ask-tier when more than one
 // source applies. Higher = more access. Legacy/variant slugs are normalized
 // to a canonical slug first (e.g. unlimited → principal).
 const ASK_TIER_RANK: Record<string, number> = {
-  free: 0, advisor: 1, principal: 2, team: 3, enterprise: 4,
+  free: 0, advisor: 1, principal: 2, team: 3, business: 4, enterprise: 5,
 };
 
 export function askTierRank(slug: string): number {
@@ -398,7 +398,7 @@ export const TIER_DISPLAY: Record<ContentTier, string> = {
 const FREE_TIER = TIERS.find((t) => t.slug === "free")!;
 
 export function monthlyQueryLimitForTier(tier: AnyTierSlug | null | undefined): number {
-  if (tier === "team" || tier === "enterprise") return 9999;  // team/enterprise = unlimited
+  if (tier === "team" || tier === "business" || tier === "enterprise") return 9999;  // team/business/enterprise = unlimited
   // Legacy slugs: map to canonical equivalent before lookup.
   const canonical =
     tier === "standard" || tier === "starter" || tier === "pro" ? "advisor" :
@@ -414,21 +414,21 @@ export function monthlyQueryLimitForTier(tier: AnyTierSlug | null | undefined): 
 export function canUseSkills(tier: AnyTierSlug | null | undefined): boolean {
   if (!tier) return false;
   const n = normalizeTierSlug(tier);
-  return n === "principal" || n === "team" || n === "enterprise";
+  return planAtLeast(n, "pro");
 }
 
-// Workflows and coached sessions — Principal tier and above.
+// Workflows and coached sessions — Pro plan and above.
 export function canUseChat(tier: string | null | undefined): boolean {
   if (!tier) return false;
   const n = normalizeTierSlug(tier);
-  return n === "principal" || n === "team" || n === "enterprise";
+  return planAtLeast(n, "pro");
 }
 
-// Engagement Hub / consult features — Principal tier and above.
+// Engagement Hub / consult features — Pro plan and above.
 export function canUseConsult(tier: string | null | undefined): boolean {
   if (!tier) return false;
   const n = normalizeTierSlug(tier);
-  return n === "principal" || n === "team" || n === "enterprise";
+  return planAtLeast(n, "pro");
 }
 
 export function unlocksProContentForTier(tier: TierSlug | null | undefined): boolean {
