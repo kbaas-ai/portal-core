@@ -562,9 +562,10 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     display: flex;
     align-items: center;
     padding: 0 1.25rem;
-    /* Head of the navy header band; lines up with .portal-topbar. */
-    background: var(--portal-header-bg);
-    border-bottom: 1px solid var(--portal-header-line);
+    /* Always light: customer logos are drawn for white paper and look wrong on
+       the navy band. Same height as .portal-topbar, so the band runs beside it. */
+    background: #ffffff;
+    border-bottom: 1px solid var(--lp-border);
     flex-shrink: 0;
     overflow: hidden;
   }
@@ -586,8 +587,6 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     width: auto;
     flex-shrink: 0;
     display: block;
-    /* The wordmark is dark ink; on the navy band it reads in white. */
-    filter: brightness(0) invert(1);
   }
   /* Org logo (replaces KB logo when org has image) */
   .portal-logo-org-img {
@@ -595,11 +594,6 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     width: auto;
     max-width: 120px;
     object-fit: contain;
-    /* Customer logos are drawn for white paper, so they sit on a white plate
-       rather than directly on the navy band. */
-    background: #ffffff;
-    padding: 3px 6px;
-    border-radius: 4px;
     flex-shrink: 0;
     display: block;
   }
@@ -613,7 +607,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
   .portal-logo-callout {
     font-size: 1rem;
     font-weight: 600;
-    color: var(--portal-header-text);
+    color: var(--lp-text);
     line-height: 1.2;
     white-space: normal;
     word-break: break-word;
