@@ -107,7 +107,7 @@ export default function TeamManager({ seatPricing = null }: TeamManagerProps = {
         <p style={{ fontSize: '0.875rem', color: 'var(--lp-steel)', margin: '0 0 1rem' }}>
           Team workspaces let you share access with colleagues under one plan.
         </p>
-        <a href="/pricing" style={{ ...BTN_PRIMARY, textDecoration: 'none', display: 'inline-block' }}>View Team plans</a>
+        <a href="/pricing" style={{ ...BTN_PRIMARY, textDecoration: 'none', display: 'inline-block' }}>View plans</a>
       </div>
     );
   }
