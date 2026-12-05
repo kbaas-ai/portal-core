@@ -453,10 +453,9 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
      white against the portal ground. */
   html { background: var(--portal-bg, #f3f3f3); }
 
-  /* Enterprise density (Lightning / NetSuite): a 14px root. Spacing across the
-     portal is in rem, so every page tightens together. 87.5% rather than 14px
-     so a user's browser font-size preference still scales it. */
-  html:has(.portal-body) { font-size: 87.5%; }
+  /* Enterprise density (Lightning / NetSuite) comes from a 14px body
+     (.portal-body below), not a shrunken root: rem stays 16px, so labels sized
+     in rem stay legible. Nothing in the portal goes below 12px. */
 
   /* Real code keeps a monospace face; --lp-font-mono (below) no longer does,
      because it was used as a costume for labels, not for code. */
@@ -523,7 +522,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
 
   /* ── Body ──────────────────────────────────────────────── */
   .portal-body {
-    font-family: var(--portal-font-sans);
+    font-family: var(--portal-font-sans); font-size: 0.875rem; line-height: 1.5;
     font-variant-numeric: tabular-nums;
     background: var(--portal-bg);
     color: var(--portal-text);
@@ -798,7 +797,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     display: inline-block;
     text-align: center;
     padding: 0.25rem 0;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 500;
     color: var(--portal-text-faint);
     text-decoration: none;
@@ -828,7 +827,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     background: #eaecf1;
   }
   .portal-powered-by-label {
-    font-size: 0.55rem;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -922,7 +921,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     align-items: center;
     gap: 0.3rem;
     font-family: var(--lp-font-mono);
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.07em;
     text-transform: uppercase;
@@ -980,7 +979,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     padding: 4px 7px; cursor: pointer;
     background: var(--lp-white); color: var(--lp-steel);
     border: 1px solid var(--lp-border); border-radius: 4px;
-    font-family: var(--lp-font-mono); font-size: 11px; line-height: 1.4;
+    font-family: var(--lp-font-mono); font-size: 12px; line-height: 1.4;
     transition: border-color 0.12s, color 0.12s;
   }
   .lang-dd-trigger:hover:not(:disabled) { border-color: var(--lp-indigo); color: var(--lp-text); }
@@ -1074,7 +1073,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
   /* ── Nav coming soon badge ─────────────────────────────── */
   .portal-nav-badge {
     font-family: var(--lp-font-mono);
-    font-size: 0.525rem;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;

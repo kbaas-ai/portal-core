@@ -14,7 +14,7 @@ const CELL: React.CSSProperties = {
 const TH: React.CSSProperties = {
   ...CELL,
   fontWeight: 600,
-  fontSize: '0.7rem',
+  fontSize: '0.75rem',
   textTransform: 'uppercase',
   letterSpacing: '0.06em',
   color: 'var(--lp-steel)',
@@ -212,7 +212,7 @@ export default function TeamManager({ seatPricing = null }: TeamManagerProps = {
               style={{ ...BTN_GHOST, opacity: (savingSeats || !seatInput) ? 0.5 : 1 }}>
               {savingSeats ? 'Updating…' : 'Update seats'}
             </button>
-            <span style={{ fontSize: '0.72rem', color: 'var(--lp-steel-lt)' }}>
+            <span style={{ fontSize: '0.75rem', color: 'var(--lp-steel-lt)' }}>
               min {Math.max(used, seatPricing.minSeats)} · increases prorated now, decreases apply at renewal
             </span>
           </div>

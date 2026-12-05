@@ -11,7 +11,7 @@ const CELL: React.CSSProperties = {
 const TH: React.CSSProperties = {
   ...CELL,
   fontWeight: 600,
-  fontSize: '0.7rem',
+  fontSize: '0.75rem',
   textTransform: 'uppercase',
   letterSpacing: '0.06em',
   color: 'var(--lp-steel)',
@@ -38,7 +38,7 @@ const BTN_GHOST: React.CSSProperties = {
 };
 
 interface CompUser { id: string; email: string; tier: string; type: string; expires_at: string | null; notes: string | null; created_at: string; }
-interface CompDomain { domain: string; tier: string; type: string; note: string | null; expires_at: string | null; created_at: string; }
+interface CompDomain { domain: string; tier: string; type: string; note: string | null; expires_at: string | null; created_at: string; clerk_org_id?: string | null; }
 interface ClerkComp { userId: string; email: string | null; tier: string; status: string | null; }
 
 const TIERS = ['advisor', 'principal', 'team', 'enterprise'];
@@ -61,6 +61,7 @@ export default function CompManager() {
   const [type, setType] = useState<'comp' | 'trial'>('comp');
   const [expiresAt, setExpiresAt] = useState('');
   const [notes, setNotes] = useState('');
+  const [orgId, setOrgId] = useState('');
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -88,7 +89,7 @@ export default function CompManager() {
     setSaving(true);
     try {
       const body: any = { kind, tier, type, expires_at: expiresAt || null, notes: notes || null };
-      if (kind === 'user') body.email = target.trim(); else body.domain = target.trim();
+      if (kind === 'user') body.email = target.trim(); else { body.domain = target.trim(); if (orgId.trim()) body.clerk_org_id = orgId.trim(); }
       const res = await fetch('/api/admin/comps', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
       });
@@ -140,6 +141,13 @@ export default function CompManager() {
           <input type="date" value={expiresAt} onChange={e => setExpiresAt(e.target.value)} style={INPUT} />
           <input value={notes} onChange={e => setNotes(e.target.value)} placeholder="notes (who/why)" style={INPUT} />
         </div>
+        {kind === 'domain' && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '0.6rem', alignItems: 'center', marginTop: '0.6rem' }}>
+            <label style={{ fontSize: '0.78rem', color: 'var(--lp-steel)' }}>Auto-join org</label>
+            <input value={orgId} onChange={e => setOrgId(e.target.value)}
+              placeholder="Clerk org id (org_…): new sign-ups on this domain join it" style={INPUT} />
+          </div>
+        )}
         {err && <p style={{ color: '#C0392B', fontSize: '0.8rem', margin: '0.5rem 0 0' }}>{err}</p>}
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.6rem' }}>
           <button onClick={save} disabled={saving || !target} style={{ ...BTN_PRIMARY, opacity: (saving || !target) ? 0.5 : 1 }}>
@@ -172,7 +180,7 @@ export default function CompManager() {
 
           <h2 style={{ fontSize: '0.9rem', fontWeight: 600, margin: '0 0 0.5rem' }}>Comped domains ({domains.length})</h2>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead><tr><th style={TH}>Domain</th><th style={TH}>Tier</th><th style={TH}>Type</th><th style={TH}>Expires</th><th style={TH}>Notes</th><th style={{ ...TH, textAlign: 'right' }}></th></tr></thead>
+            <thead><tr><th style={TH}>Domain</th><th style={TH}>Tier</th><th style={TH}>Type</th><th style={TH}>Expires</th><th style={TH}>Auto-join org</th><th style={TH}>Notes</th><th style={{ ...TH, textAlign: 'right' }}></th></tr></thead>
             <tbody>
               {domains.map(d => (
                 <tr key={d.domain}>
@@ -180,11 +188,12 @@ export default function CompManager() {
                   <td style={CELL}>{d.tier}</td>
                   <td style={CELL}>{d.type}</td>
                   <td style={{ ...CELL, color: expired(d.expires_at) ? '#C0392B' : 'var(--lp-steel)' }}>{fmt(d.expires_at)}{expired(d.expires_at) ? ' (expired)' : ''}</td>
+                  <td style={{ ...CELL, color: 'var(--lp-steel)', fontFamily: 'var(--portal-font-code, monospace)', fontSize: '0.75rem' }}>{d.clerk_org_id ?? '-'}</td>
                   <td style={{ ...CELL, color: 'var(--lp-steel)' }}>{d.note ?? '-'}</td>
                   <td style={{ ...CELL, textAlign: 'right' }}><button onClick={() => revoke('domain', d.domain)} style={{ ...BTN_GHOST, color: '#C0392B' }}>Revoke</button></td>
                 </tr>
               ))}
-              {domains.length === 0 && <tr><td style={{ ...CELL, color: 'var(--lp-steel)' }} colSpan={6}>None.</td></tr>}
+              {domains.length === 0 && <tr><td style={{ ...CELL, color: 'var(--lp-steel)' }} colSpan={7}>None.</td></tr>}
             </tbody>
           </table>
 

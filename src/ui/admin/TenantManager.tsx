@@ -11,7 +11,7 @@ const CELL: React.CSSProperties = {
 const TH: React.CSSProperties = {
   ...CELL,
   fontWeight: 600,
-  fontSize: '0.7rem',
+  fontSize: '0.75rem',
   textTransform: 'uppercase',
   letterSpacing: '0.06em',
   color: 'var(--lp-steel)',
@@ -37,7 +37,7 @@ const BTN_GHOST: React.CSSProperties = {
   fontSize: '0.78rem', cursor: 'pointer', fontFamily: 'inherit',
 };
 const LABEL: React.CSSProperties = {
-  fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em',
+  fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.06em',
   color: 'var(--lp-steel)', fontFamily: 'var(--lp-font-mono)', marginBottom: '0.25rem', display: 'block',
 };
 
