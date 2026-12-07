@@ -25,6 +25,8 @@ import { isActiveHref, isItemActive, currentActFor } from './portal-nav.ts';
 import type { AccentPalette } from './accent-color.ts';
 import SeoHead from './SeoHead.astro';
 import { FONT_FACE_CSS } from "./fonts.ts";
+import { NAV_COLLAPSED_KEY, TOOL_AUTO_COLLAPSE_BELOW, RAIL_MIN_WIDTH, railInitial } from './sidebar-mode.ts';
+import type { SidebarMode } from './sidebar-mode.ts';
 
 export interface PortalBrand {
   /** Appended to the page title: "<title> — <titleSuffix>". */
@@ -93,6 +95,9 @@ interface Props {
     /** {brand} is replaced with brand.titleSuffix. */
     compedBanner?: string;
     dismiss?: string;
+    /** Floating sidebar toggle (sidebarMode="floating" only). */
+    collapseNav?: string;
+    expandNav?: string;
   };
   analytics?: { clarityId?: string | null; linkedInPartnerId?: string | null };
   /** Tenant builds send locked items to /start instead of /pricing. */
@@ -109,6 +114,14 @@ interface Props {
    * page keeps exactly one h1.
    */
   titleAsHeading?: boolean;
+  /**
+   * "fixed" (default): the full-height sidebar every portal has always had.
+   * "floating": an inset panel that collapses to a narrow rail (button, the
+   * [ key, remembered per browser), opens over the content on hover while
+   * collapsed, and renders the nav as one flat list without group headings.
+   * Opt-in so a portal that does not pass it renders exactly as before.
+   */
+  sidebarMode?: SidebarMode;
 }
 
 const {
@@ -132,7 +145,9 @@ const {
   poweredByLabel = 'KnowledgeBricks',
   helpHref = '/help',
   titleAsHeading = true,
+  sidebarMode = 'fixed',
 } = Astro.props;
+const floating = sidebarMode === 'floating';
 
 const labels = {
   signIn: 'Sign in',
@@ -146,6 +161,8 @@ const labels = {
   enterpriseKbTitle: "Enterprise knowledge base: your organization's dedicated private workspace",
   compedBanner: 'Your organization has complimentary access to {brand}.',
   dismiss: 'Dismiss',
+  collapseNav: 'Collapse menu',
+  expandNav: 'Expand menu',
   ...labelsProp,
 };
 
@@ -161,12 +178,22 @@ const isActive = (href: string, exact = false) => isActiveHref(path, href, exact
 const currentAct = currentActFor(path, nav);
 
 const defaultLockHref = isTenant ? '/start' : '/pricing?upgrade=principal';
+
+// Rail mark when the floating nav is collapsed: the org logo cropped square
+// (left-anchored, where most marks sit), else an initial on the accent.
+const railLetter = railInitial(resolvedOrgName, brand.titleSuffix);
+// Mirrors initialCollapsed() in ./sidebar-mode.ts; runs before first paint so
+// a collapsed nav never flashes open.
+const navInitScript = floating
+  ? `(function(){try{var w=window.innerWidth,s=null;try{s=localStorage.getItem(${JSON.stringify(NAV_COLLAPSED_KEY)})}catch(e){}var p=location.pathname,c=false;if(w>=${RAIL_MIN_WIDTH}){if(s==='1')c=true;else if(s!=='0')c=p.indexOf('/tools/')===0&&w<${TOOL_AUTO_COLLAPSE_BELOW};}if(c)document.documentElement.setAttribute('data-nav-collapsed','');}catch(e){}})();`
+  : '';
 ---
 
 <!DOCTYPE html>
 <html lang={lang} style={accentPalette ? `--lp-indigo:${accentPalette.accent};--lp-indigo-deep:${accentPalette.deep};--lp-indigo-tint:${accentPalette.tint};--portal-accent:${accentPalette.accent};--portal-accent-bg:${accentPalette.tint}` : undefined} data-accent-cached={accentPalette && org.accentSettled !== false ? "1" : undefined}>
 <head>
   <meta charset="UTF-8" />
+  {floating && <script is:inline set:html={navInitScript}></script>}
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title} | {brand.titleSuffix}</title>
   <SeoHead
@@ -219,7 +246,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
 </head>
 <body class="portal-body">
 
-<div class="portal-shell">
+<div class:list={['portal-shell', floating && 'portal-shell--floating']}>
 
   <!-- ── Sidebar ───────────────────────────────────────────── -->
   <aside class="portal-sidebar" id="portal-sidebar" aria-label={labels.portalNav}>
@@ -236,6 +263,11 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
               />
             ) : (
               <img src={brand.logoSrc} alt={brand.titleSuffix} class="portal-logo-img" />
+            )}
+            {floating && (
+              orgImageUrl
+                ? <img src={orgImageUrl} alt="" class="portal-rail-mark portal-rail-mark--img" aria-hidden="true" />
+                : <span class="portal-rail-mark portal-rail-mark--letter" aria-hidden="true">{railLetter}</span>
             )}
             {isSignedIn && brand.callout && (
               <div class="portal-logo-meta">
@@ -323,6 +355,21 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
       </nav>
 
       <div class="portal-sidebar-bottom">
+        {floating && (
+          <button
+            type="button"
+            class="portal-nav-toggle"
+            id="portal-nav-toggle"
+            aria-controls="portal-sidebar"
+            aria-expanded="true"
+            aria-label={labels.collapseNav}
+            title={`${labels.collapseNav} ( [ )`}
+            data-label-collapse={labels.collapseNav}
+            data-label-expand={labels.expandNav}
+          >
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        )}
         <div class="portal-bottom-nav">
           {bottomNav.map((item) => (
             <a
@@ -452,6 +499,45 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
   document.querySelectorAll('.portal-nav-item').forEach((link) => {
     link.addEventListener('click', () => { if (window.innerWidth < 768) closeSidebar(); });
   });
+
+  // Floating sidebar: collapse/expand, [ key, hover peek while collapsed.
+  (function () {
+    var toggle = document.getElementById('portal-nav-toggle');
+    if (!toggle || !sidebar) return;
+    var root = document.documentElement;
+    var KEY = 'portal-nav-collapsed';
+    function isCollapsed() { return root.hasAttribute('data-nav-collapsed'); }
+    function sync() {
+      var c = isCollapsed();
+      var label = c ? toggle.getAttribute('data-label-expand') : toggle.getAttribute('data-label-collapse');
+      toggle.setAttribute('aria-expanded', String(!c));
+      if (label) { toggle.setAttribute('aria-label', label); toggle.setAttribute('title', label + ' ( [ )'); }
+    }
+    function setCollapsed(c) {
+      if (c) root.setAttribute('data-nav-collapsed', ''); else root.removeAttribute('data-nav-collapsed');
+      sidebar.classList.remove('portal-sidebar--peek');
+      try { localStorage.setItem(KEY, c ? '1' : '0'); } catch (e) {}
+      sync();
+    }
+    sync();
+    toggle.addEventListener('click', function () { setCollapsed(!isCollapsed()); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== '[' || e.ctrlKey || e.metaKey || e.altKey) return;
+      var el = document.activeElement;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
+      if (window.innerWidth < 768) return;
+      setCollapsed(!isCollapsed());
+    });
+    function peek(on) {
+      if (!isCollapsed()) return;
+      sidebar.classList.toggle('portal-sidebar--peek', on);
+    }
+    sidebar.addEventListener('mouseenter', function () { peek(true); });
+    sidebar.addEventListener('mouseleave', function () { peek(false); });
+    sidebar.addEventListener('focusin', function () { peek(true); });
+    sidebar.addEventListener('focusout', function (e) { if (!sidebar.contains(e.relatedTarget)) peek(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') peek(false); });
+  })();
 
   // Comped banner session dismissal
   (function () {
@@ -1206,5 +1292,94 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     font-size: 0.8125rem;
     color: var(--lp-steel);
     line-height: 1.4;
+  }
+  /* ── Floating sidebar (sidebarMode="floating") ─────────────
+     Opt-in; nothing below applies to the default fixed sidebar. Desktop only:
+     phones keep the drawer above. Collapsed state lives on <html> as
+     data-nav-collapsed, set before first paint by the head script. */
+  .portal-rail-mark, .portal-nav-toggle { display: none; }
+  @media (min-width: 768px) {
+    .portal-shell--floating {
+      --float-gap: 12px;
+      --float-w: 232px;
+      --rail-w: 60px;
+    }
+    .portal-shell--floating .portal-sidebar {
+      position: fixed;
+      top: var(--float-gap); left: var(--float-gap); bottom: var(--float-gap);
+      height: auto;
+      width: var(--float-w);
+      border: 1px solid var(--portal-border);
+      border-radius: 4px;
+      overflow-x: hidden;
+      transition: width 0.15s ease;
+    }
+    .portal-shell--floating .portal-main {
+      margin-left: calc(var(--float-w) + var(--float-gap) * 2);
+      transition: margin-left 0.15s ease;
+    }
+    .portal-shell--floating .portal-logo { height: auto; min-height: 64px; padding: 14px 16px; }
+    .portal-shell--floating .portal-logo-content { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .portal-shell--floating .portal-logo-callout { font-size: 0.8125rem; font-weight: 500; color: var(--portal-text-muted); }
+
+    /* One flat list: no group headings, no gaps between groups. */
+    .portal-shell--floating .portal-nav-group-label { display: none; }
+    .portal-shell--floating .portal-nav-group,
+    .portal-shell--floating .portal-nav-group:first-of-type { margin-top: 0; }
+    .portal-shell--floating .portal-nav-item { border-left: 0; border-radius: 3px; padding: 0.4rem 0.625rem; }
+
+    /* Top bar sits on the page ground instead of the navy band. */
+    .portal-shell--floating .portal-topbar {
+      background: var(--portal-bg);
+      border-bottom: 0;
+      color: var(--portal-text);
+    }
+    .portal-shell--floating .portal-topbar-title { color: var(--portal-text-muted); font-weight: 500; font-size: 0.875rem; }
+    .portal-shell--floating .portal-help-link { color: var(--portal-text-muted); border-color: var(--portal-border); }
+    .portal-shell--floating .portal-help-link:hover { background: var(--portal-hover-bg); border-color: var(--portal-accent); color: var(--portal-accent); }
+    .portal-shell--floating .portal-help-link:focus-visible { outline-color: var(--portal-accent); }
+    .portal-shell--floating .portal-signin-link { color: var(--portal-accent); }
+    .portal-shell--floating .portal-topbar-right .cl-avatarBox,
+    .portal-shell--floating .portal-topbar-right .cl-userButtonAvatarBox { box-shadow: 0 0 0 1px var(--portal-border); }
+
+    .portal-shell--floating .portal-nav-toggle {
+      display: grid; place-items: center;
+      width: 30px; height: 30px; margin: 0 0 0.5rem auto;
+      background: var(--portal-surface);
+      border: 1px solid var(--portal-border); border-radius: 3px;
+      color: var(--portal-text-muted); cursor: pointer;
+    }
+    .portal-shell--floating .portal-nav-toggle:hover { color: var(--portal-accent); border-color: var(--portal-accent); }
+    .portal-shell--floating .portal-nav-toggle:focus-visible { outline: 2px solid var(--portal-accent); outline-offset: 2px; }
+    .portal-shell--floating .portal-nav-toggle svg { transition: transform 0.15s ease; }
+
+    /* Collapsed rail */
+    html[data-nav-collapsed] .portal-shell--floating .portal-sidebar { width: var(--rail-w); }
+    html[data-nav-collapsed] .portal-shell--floating .portal-main { margin-left: calc(var(--rail-w) + var(--float-gap) * 2); }
+    html[data-nav-collapsed] .portal-shell--floating .portal-sidebar:not(.portal-sidebar--peek) :is(.portal-nav, .portal-bottom-nav, .portal-legal-links, .portal-powered-by, .portal-logo-org-img, .portal-logo-img, .portal-logo-meta) { display: none; }
+    html[data-nav-collapsed] .portal-shell--floating .portal-sidebar:not(.portal-sidebar--peek) .portal-logo { padding: 12px 0; justify-content: center; }
+    html[data-nav-collapsed] .portal-shell--floating .portal-sidebar:not(.portal-sidebar--peek) .portal-logo-content { align-items: center; }
+    html[data-nav-collapsed] .portal-shell--floating .portal-sidebar:not(.portal-sidebar--peek) .portal-rail-mark { display: grid; }
+    html[data-nav-collapsed] .portal-shell--floating .portal-sidebar:not(.portal-sidebar--peek) .portal-sidebar-bottom { margin-top: auto; border-top: 0; padding: 0.5rem 0; display: flex; justify-content: center; }
+    html[data-nav-collapsed] .portal-shell--floating .portal-sidebar:not(.portal-sidebar--peek) .portal-nav-toggle { margin: 0; }
+    html[data-nav-collapsed] .portal-shell--floating .portal-nav-toggle svg { transform: rotate(180deg); }
+    .portal-shell--floating .portal-rail-mark {
+      width: 36px; height: 36px; border-radius: 4px; place-items: center;
+    }
+    .portal-shell--floating .portal-rail-mark--img { object-fit: cover; object-position: left center; }
+    .portal-shell--floating .portal-rail-mark--letter {
+      background: var(--portal-accent); color: #fff; font-weight: 700; font-size: 1rem;
+    }
+    /* Hover/focus peek: full panel over the content; content does not move. */
+    html[data-nav-collapsed] .portal-shell--floating .portal-sidebar--peek {
+      width: var(--float-w);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      z-index: 40;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .portal-shell--floating .portal-sidebar,
+    .portal-shell--floating .portal-main,
+    .portal-shell--floating .portal-nav-toggle svg { transition: none; }
   }
 </style>
