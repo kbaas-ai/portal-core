@@ -80,7 +80,20 @@ interface Props {
   /** Rendered into <html lang>. */
   lang?: string;
   /** Chrome strings the portal may translate. */
-  labels?: { signIn?: string; help?: string };
+  labels?: {
+    signIn?: string;
+    help?: string;
+    poweredBy?: string;
+    portalNav?: string;
+    openNav?: string;
+    requiresUpgrade?: string;
+    requiresHigherPlan?: string;
+    enterpriseKb?: string;
+    enterpriseKbTitle?: string;
+    /** {brand} is replaced with brand.titleSuffix. */
+    compedBanner?: string;
+    dismiss?: string;
+  };
   analytics?: { clarityId?: string | null; linkedInPartnerId?: string | null };
   /** Tenant builds send locked items to /start instead of /pricing. */
   isTenant?: boolean;
@@ -121,7 +134,20 @@ const {
   titleAsHeading = true,
 } = Astro.props;
 
-const labels = { signIn: 'Sign in', help: 'Help', ...labelsProp };
+const labels = {
+  signIn: 'Sign in',
+  help: 'Help',
+  poweredBy: 'Powered by',
+  portalNav: 'Portal navigation',
+  openNav: 'Open navigation',
+  requiresUpgrade: 'Requires upgrade',
+  requiresHigherPlan: 'Requires a higher plan',
+  enterpriseKb: 'Enterprise KB',
+  enterpriseKbTitle: "Enterprise knowledge base: your organization's dedicated private workspace",
+  compedBanner: 'Your organization has complimentary access to {brand}.',
+  dismiss: 'Dismiss',
+  ...labelsProp,
+};
 
 const orgImageUrl = org.imageUrl ?? null;
 const resolvedOrgName = org.name ?? null;
@@ -196,7 +222,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
 <div class="portal-shell">
 
   <!-- ── Sidebar ───────────────────────────────────────────── -->
-  <aside class="portal-sidebar" id="portal-sidebar" aria-label="Portal navigation">
+  <aside class="portal-sidebar" id="portal-sidebar" aria-label={labels.portalNav}>
     <div class="portal-sidebar-inner">
 
       <div class="portal-logo">
@@ -256,7 +282,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
                       >
                         <span>{item.displayLabel ?? item.label}</span>
                         {item.locked && (
-                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Requires upgrade">
+                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-label={labels.requiresUpgrade}>
                             <rect x="3" y="11" width="18" height="11" rx="2"/>
                             <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                           </svg>
@@ -283,7 +309,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
                   <span class="portal-nav-label">{item.displayLabel ?? item.label}</span>
                   {item.badge && <span class="portal-nav-badge">{item.badge}</span>}
                   {item.locked && (
-                    <svg class="portal-nav-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Requires upgrade">
+                    <svg class="portal-nav-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-label={labels.requiresUpgrade}>
                       <rect x="3" y="11" width="18" height="11" rx="2"/>
                       <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                     </svg>
@@ -305,7 +331,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
             >
               {item.displayLabel ?? item.label}
               {item.locked && (
-                <svg class="portal-nav-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Requires a higher plan">
+                <svg class="portal-nav-lock" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-label={labels.requiresHigherPlan}>
                   <rect x="3" y="11" width="18" height="11" rx="2"/>
                   <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                 </svg>
@@ -318,8 +344,8 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
             <a href={l.href} class="portal-trust-link" set:html={l.label} />
           ))}
         </div>
-        <a href={poweredByHref} target="_blank" rel="noopener noreferrer" class="portal-powered-by" aria-label={`Powered by ${poweredByLabel}`}>
-          <span class="portal-powered-by-label">Powered by</span>
+        <a href={poweredByHref} target="_blank" rel="noopener noreferrer" class="portal-powered-by" aria-label={`${labels.poweredBy} ${poweredByLabel}`}>
+          <span class="portal-powered-by-label">{labels.poweredBy}</span>
           <img src={brand.poweredBySrc ?? brand.wordmarkSrc} alt="" class="portal-sidebar-logo-img" />
         </a>
       </div>
@@ -338,7 +364,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
           class="portal-hamburger"
           id="portal-hamburger"
           type="button"
-          aria-label="Open navigation"
+          aria-label={labels.openNav}
           aria-expanded="false"
           aria-controls="portal-sidebar"
         >
@@ -357,12 +383,12 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
       </div>
       <div class="portal-topbar-right">
         {isSignedIn && isTenant && (
-          <span class="portal-kb-badge" title="Enterprise knowledge base: your organization's dedicated private workspace">
+          <span class="portal-kb-badge" title={labels.enterpriseKbTitle}>
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="11" width="18" height="11" rx="2"/>
               <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
             </svg>
-            <span class="portal-kb-badge-text">Enterprise KB</span>
+            <span class="portal-kb-badge-text">{labels.enterpriseKb}</span>
           </span>
         )}
         {helpHref && (
@@ -385,12 +411,12 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     {isComped && (
       <div id="comped-banner" class="comped-banner" role="status">
         <span class="comped-banner-text">
-          Your organization has complimentary access to {brand.titleSuffix}.
+          {labels.compedBanner.replace('{brand}', brand.titleSuffix)}
         </span>
         <button
           id="comped-banner-close"
           class="comped-banner-close"
-          aria-label="Dismiss"
+          aria-label={labels.dismiss}
           type="button"
         >×</button>
       </div>
