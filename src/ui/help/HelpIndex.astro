@@ -23,11 +23,14 @@ interface Props {
 
 const { articles, perSection = 4 } = Astro.props;
 
+// Astro 6+ content-layer entries have `id` only; legacy collections had `slug`.
+const articleSlug = (a: any): string => a.slug ?? a.id;
+
 const articleIndex = articles.map((a) => ({
   title: a.data.title,
   description: a.data.description,
   tags: a.data.tags,
-  slug: a.slug,
+  slug: articleSlug(a),
   section: a.data.section,
 }));
 
@@ -59,7 +62,7 @@ function topArticles(sectionKey: string, n = perSection) {
             <ul class="help-article-list">
               {articles.map((a) => (
                 <li>
-                  <a href={`/help/${a.slug}`} class="help-article-link">
+                  <a href={`/help/${articleSlug(a)}`} class="help-article-link">
                     <span class="help-article-title">{a.data.title}</span>
                     <span class="help-article-desc">{a.data.description}</span>
                   </a>
