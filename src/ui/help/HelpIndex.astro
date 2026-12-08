@@ -11,7 +11,10 @@ import HelpSearch from './HelpSearch';
 import { HELP_SECTIONS, sectionLabel } from '../../help/sections.ts';
 
 export interface HelpArticleEntry {
-  slug: string;
+  /** Legacy collections (Astro <= 5). */
+  slug?: string;
+  /** Content-layer collections (Astro 6+). */
+  id?: string;
   data: { title: string; description: string; section: string; order: number; tags: string[] };
 }
 
@@ -23,11 +26,14 @@ interface Props {
 
 const { articles, perSection = 4 } = Astro.props;
 
+// Astro 6+ content-layer entries have `id` only; legacy collections had `slug`.
+const articleSlug = (a: HelpArticleEntry): string => a.slug ?? a.id ?? "";
+
 const articleIndex = articles.map((a) => ({
   title: a.data.title,
   description: a.data.description,
   tags: a.data.tags,
-  slug: a.slug,
+  slug: articleSlug(a),
   section: a.data.section,
 }));
 
@@ -59,7 +65,7 @@ function topArticles(sectionKey: string, n = perSection) {
             <ul class="help-article-list">
               {articles.map((a) => (
                 <li>
-                  <a href={`/help/${a.slug}`} class="help-article-link">
+                  <a href={`/help/${articleSlug(a)}`} class="help-article-link">
                     <span class="help-article-title">{a.data.title}</span>
                     <span class="help-article-desc">{a.data.description}</span>
                   </a>
