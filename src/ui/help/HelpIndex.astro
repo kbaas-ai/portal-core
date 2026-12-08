@@ -11,7 +11,10 @@ import HelpSearch from './HelpSearch';
 import { HELP_SECTIONS, sectionLabel } from '../../help/sections.ts';
 
 export interface HelpArticleEntry {
-  slug: string;
+  /** Legacy collections (Astro <= 5). */
+  slug?: string;
+  /** Content-layer collections (Astro 6+). */
+  id?: string;
   data: { title: string; description: string; section: string; order: number; tags: string[] };
 }
 
@@ -24,7 +27,7 @@ interface Props {
 const { articles, perSection = 4 } = Astro.props;
 
 // Astro 6+ content-layer entries have `id` only; legacy collections had `slug`.
-const articleSlug = (a: any): string => a.slug ?? a.id;
+const articleSlug = (a: HelpArticleEntry): string => a.slug ?? a.id ?? "";
 
 const articleIndex = articles.map((a) => ({
   title: a.data.title,
