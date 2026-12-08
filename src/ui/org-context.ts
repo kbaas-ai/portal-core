@@ -25,6 +25,11 @@ export interface OrgContext {
   isComped: boolean;
   /** True when the org exists but has no team_type set yet. */
   needsWorkspaceSetup: boolean;
+  /**
+   * The org's raw publicMetadata (null when there is no org). Lets a portal
+   * read its own keys (e.g. Highbay's `edition`) without a second Clerk call.
+   */
+  meta: Record<string, unknown> | null;
 }
 
 export const EMPTY_ORG_CONTEXT: OrgContext = {
@@ -35,6 +40,7 @@ export const EMPTY_ORG_CONTEXT: OrgContext = {
   firmType: null,
   isComped: false,
   needsWorkspaceSetup: false,
+  meta: null,
 };
 
 function isFirmType(v: unknown): v is FirmType {
@@ -84,6 +90,7 @@ export async function resolveOrgContext({
     }
 
     if (meta) {
+      ctx.meta = meta;
       // Only trust the cached accent while it still belongs to the current
       // logo; a stale one is dropped so the client re-extracts it. A legacy
       // cache (no accent_source) paints but stays unsettled for one re-check.
