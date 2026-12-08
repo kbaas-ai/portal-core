@@ -260,13 +260,14 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
                 src={orgImageUrl}
                 alt={resolvedOrgName ?? 'Organization'}
                 class="portal-logo-org-img"
+                height="32"
               />
             ) : (
-              <img src={brand.logoSrc} alt={brand.titleSuffix} class="portal-logo-img" />
+              <img src={brand.logoSrc} alt={brand.titleSuffix} class="portal-logo-img" height="22" />
             )}
             {floating && (
               orgImageUrl
-                ? <img src={orgImageUrl} alt="" class="portal-rail-mark portal-rail-mark--img" aria-hidden="true" />
+                ? <img src={orgImageUrl} alt="" class="portal-rail-mark portal-rail-mark--img" aria-hidden="true" width="36" height="36" />
                 : <span class="portal-rail-mark portal-rail-mark--letter" aria-hidden="true">{railLetter}</span>
             )}
             {isSignedIn && brand.callout && (
