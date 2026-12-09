@@ -26,7 +26,9 @@ export type TierStatus = "active" | "retired" | "hidden";
 
 export type Pricing =
   | { kind: "flat"; monthlyCents: number; annualCents?: number }
-  | { kind: "seat"; seatCents: number; baseCents?: number; minSeats: number; maxSeats?: number; interval: "year" }
+  // seatCents is the yearly per-seat price; monthlySeatCents, when set, is the
+  // month-to-month per-seat price (yearly billing gets two months free).
+  | { kind: "seat"; seatCents: number; monthlySeatCents?: number; baseCents?: number; minSeats: number; maxSeats?: number; interval: "year" }
   | { kind: "custom" }
   | { kind: "free" };
 
@@ -81,20 +83,23 @@ export const TIERS: readonly TierConfig[] = [
       "Principal: unlimited queries, full content library, and every practitioner skill.",
   },
   {
-    // Sold as "Pro" (spec 2026-12-04). The slug stays "team" so existing
-    // Stripe subscriptions, comps and Clerk metadata keep working.
+    // Sold as "Pro". The slug stays "team" so existing Stripe subscriptions,
+    // comps and Clerk metadata keep working. Repriced 2026-12-09 (value
+    // pricing): $29 per user per month, or $290 per user per year.
     slug: "team", displayName: "Pro", status: "active",
-    pricing: { kind: "seat", seatCents: 10800, minSeats: 1, maxSeats: 10, interval: "year" }, // $9/user/mo × 12
+    pricing: { kind: "seat", seatCents: 29000, monthlySeatCents: 2900, minSeats: 1, maxSeats: 10, interval: "year" },
     monthlyQueryLimit: 9999, unlocksProContent: true,
     stripeProductDescription:
-      "Pro: tools, projects and engagements, and a shared workspace for 1-10 users. Billed yearly per user.",
+      "Pro: saved and exported calculations, projects with stage gates, and a shared workspace for 1-10 users.",
   },
   {
-    slug: "business", displayName: "Business", status: "active",
-    pricing: { kind: "seat", seatCents: 22800, minSeats: 3, interval: "year" }, // $19/user/mo × 12
+    // Sold as "Team" from 2026-12-09 (was "Business"). The slug stays
+    // "business" so subscriptions, comps and gates keep working.
+    slug: "business", displayName: "Team", status: "active",
+    pricing: { kind: "seat", seatCents: 49000, monthlySeatCents: 4900, minSeats: 3, interval: "year" },
     monthlyQueryLimit: 9999, unlocksProContent: true,
     stripeProductDescription:
-      "Business: everything in Pro plus integrations, project reporting and automated exports, Microsoft 365 and Teams, and skills tracking. Billed yearly per user, 3+ users.",
+      "Team: everything in Pro plus engagements and proposals, reporting and automated exports, Smartsheet, Microsoft 365 and Teams, and debriefs. 3+ users.",
   },
   {
     // Quoted per customer: SSO, uploads and knowledge distillation, dedicated
@@ -113,18 +118,47 @@ export function displayPriceCentsFor(t: TierConfig): number | null {
   }
 }
 
-/** Whether a seat count is within the plan's bounds (Pro 1-10, Business 3+). */
+/** Whether a seat count is within the plan's bounds (Pro 1-10, Team 3+). */
 export function seatsAllowed(t: TierConfig, seats: number): boolean {
   if (t.pricing.kind !== "seat" || !Number.isInteger(seats)) return false;
   if (seats < Math.max(1, t.pricing.minSeats)) return false;
   return t.pricing.maxSeats == null || seats <= t.pricing.maxSeats;
 }
 
-export function seatTotalCents(t: TierConfig, seats: number): number {
-  if (t.pricing.kind !== "seat") throw new Error(`seatTotalCents: ${t.slug} is not seat-priced`);
-  const n = Math.max(seats, t.pricing.minSeats);
-  return n * t.pricing.seatCents + (t.pricing.baseCents ?? 0);
+export type BillingInterval = "month" | "year";
+
+/** Per-seat price in cents for the billing interval (null when the plan has no monthly price). */
+export function seatCentsFor(t: TierConfig, interval: BillingInterval = "year"): number | null {
+  if (t.pricing.kind !== "seat") return null;
+  if (interval === "month") return t.pricing.monthlySeatCents ?? null;
+  return t.pricing.seatCents;
 }
+
+export function seatTotalCents(t: TierConfig, seats: number, interval: BillingInterval = "year"): number {
+  if (t.pricing.kind !== "seat") throw new Error(`seatTotalCents: ${t.slug} is not seat-priced`);
+  const per = seatCentsFor(t, interval);
+  if (per == null) throw new Error(`seatTotalCents: ${t.slug} has no ${interval}ly price`);
+  const n = Math.max(seats, t.pricing.minSeats);
+  return n * per + (t.pricing.baseCents ?? 0);
+}
+
+/**
+ * Project Pass (value pricing, 2026-12-09): a one-time purchase for a buyer
+ * with a single capital decision. Grants the Pro plan to the buyer for
+ * `days`, through a comped_users row of type 'pass', and includes a
+ * 60-minute review of the business case.
+ */
+export const PROJECT_PASS = {
+  priceCents: 49900,
+  days: 120,
+  tier: "team" as AnyTierSlug,
+} as const;
+
+/** Reverse trial: every new account gets Team (slug "business") for this many days. */
+export const REVERSE_TRIAL = {
+  days: 14,
+  tier: "business" as AnyTierSlug,
+} as const;
 
 export function priceEnvVar(slug: string, interval: "month" | "year"): string {
   const suffix = interval === "year" ? "ANNUAL" : "MONTHLY";
@@ -144,7 +178,7 @@ export function getTierDisplayName(slug: TierSlug | string): string {
   // Plans as sold from 2026-12-04: every individual or team slug reads as Pro.
   const plan = planForTier(slug);
   if (plan === "pro") return "Pro";
-  if (plan === "business") return "Business";
+  if (plan === "business") return "Team";
   if (plan === "enterprise") return "Enterprise";
   const match = TIERS.find((t) => t.slug === slug);
   return match?.displayName ?? "Free Trial";
