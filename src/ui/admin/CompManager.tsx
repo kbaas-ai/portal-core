@@ -43,7 +43,7 @@ interface ClerkComp { userId: string; email: string | null; tier: string; status
 
 // Grantable plans; the internal slug for Pro is 'team'.
 const TIERS = ['team', 'business', 'enterprise'];
-const TIER_LABEL: Record<string, string> = { team: 'Pro', business: 'Business', enterprise: 'Enterprise', principal: 'Pro (legacy)', advisor: 'Pro (legacy)' };
+const TIER_LABEL: Record<string, string> = { team: 'Pro', business: 'Team', enterprise: 'Enterprise', principal: 'Pro (legacy)', advisor: 'Pro (legacy)' };
 const tierLabel = (t: string) => TIER_LABEL[t] ?? t;
 
 function fmt(iso: string | null): string {
