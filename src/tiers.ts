@@ -27,7 +27,7 @@ export type TierStatus = "active" | "retired" | "hidden";
 export type Pricing =
   | { kind: "flat"; monthlyCents: number; annualCents?: number }
   // seatCents is the yearly per-seat price; monthlySeatCents, when set, is the
-  // month-to-month per-seat price (yearly billing gets two months free).
+  // month-to-month per-seat price. No plan sells one today.
   | { kind: "seat"; seatCents: number; monthlySeatCents?: number; baseCents?: number; minSeats: number; maxSeats?: number; interval: "year" }
   | { kind: "custom" }
   | { kind: "free" };
@@ -84,10 +84,10 @@ export const TIERS: readonly TierConfig[] = [
   },
   {
     // Sold as "Pro". The slug stays "team" so existing Stripe subscriptions,
-    // comps and Clerk metadata keep working. Repriced 2026-12-09 (value
-    // pricing): $29 per user per month, or $290 per user per year.
+    // comps and Clerk metadata keep working. Repriced 2026-12-30: $9 per
+    // user per month, billed yearly.
     slug: "team", displayName: "Pro", status: "active",
-    pricing: { kind: "seat", seatCents: 29000, monthlySeatCents: 2900, minSeats: 1, maxSeats: 10, interval: "year" },
+    pricing: { kind: "seat", seatCents: 10800, minSeats: 1, maxSeats: 10, interval: "year" }, // $9/user/mo x 12
     monthlyQueryLimit: 9999, unlocksProContent: true,
     stripeProductDescription:
       "Pro: saved and exported calculations, projects with stage gates, and a shared workspace for 1-10 users.",
@@ -96,7 +96,7 @@ export const TIERS: readonly TierConfig[] = [
     // Sold as "Team" from 2026-12-09 (was "Business"). The slug stays
     // "business" so subscriptions, comps and gates keep working.
     slug: "business", displayName: "Team", status: "active",
-    pricing: { kind: "seat", seatCents: 49000, monthlySeatCents: 4900, minSeats: 3, interval: "year" },
+    pricing: { kind: "seat", seatCents: 22800, minSeats: 3, interval: "year" }, // $19/user/mo x 12
     monthlyQueryLimit: 9999, unlocksProContent: true,
     stripeProductDescription:
       "Team: everything in Pro plus engagements and proposals, reporting and automated exports, Smartsheet, Microsoft 365 and Teams, and debriefs. 3+ users.",
@@ -141,18 +141,6 @@ export function seatTotalCents(t: TierConfig, seats: number, interval: BillingIn
   const n = Math.max(seats, t.pricing.minSeats);
   return n * per + (t.pricing.baseCents ?? 0);
 }
-
-/**
- * Project Pass (value pricing, 2026-12-09): a one-time purchase for a buyer
- * with a single capital decision. Grants the Pro plan to the buyer for
- * `days`, through a comped_users row of type 'pass', and includes a
- * 60-minute review of the business case.
- */
-export const PROJECT_PASS = {
-  priceCents: 49900,
-  days: 120,
-  tier: "team" as AnyTierSlug,
-} as const;
 
 /** Reverse trial: every new account gets Team (slug "business") for this many days. */
 export const REVERSE_TRIAL = {
