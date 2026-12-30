@@ -7,8 +7,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 // Plans an admin can grant: Pro (slug 'team'), Team (slug 'business'), Enterprise.
 export const GRANT_TIERS = ['team', 'business', 'enterprise'] as const;
 export type GrantTier = (typeof GRANT_TIERS)[number];
-// 'pass' rows are written by Project Pass checkout, never by hand.
-export type GrantType = 'comp' | 'trial' | 'pass';
+export type GrantType = 'comp' | 'trial';
 
 export interface CompUserRow {
   id: string; email: string; tier: string; type: string;
