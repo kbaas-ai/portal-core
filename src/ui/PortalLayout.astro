@@ -103,6 +103,8 @@ interface Props {
   /** Tenant builds send locked items to /start instead of /pricing. */
   isTenant?: boolean;
   legalLinks?: Array<{ label: string; href: string }>;
+  /** Where the sidebar logo links. Defaults to the dashboard. */
+  homeHref?: string;
   poweredByHref?: string;
   /** Accessible name for the "Powered by" mark. */
   poweredByLabel?: string;
@@ -141,6 +143,7 @@ const {
   analytics = {},
   isTenant = false,
   legalLinks = [],
+  homeHref = '/start',
   poweredByHref = 'https://www.knowledgebricks.com',
   poweredByLabel = 'KnowledgeBricks',
   helpHref = '/help',
@@ -253,7 +256,7 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     <div class="portal-sidebar-inner">
 
       <div class="portal-logo">
-        <a href="/start" class="portal-logo-link">
+        <a href={homeHref} class="portal-logo-link">
           <div class="portal-logo-content">
             {orgImageUrl ? (
               <img
