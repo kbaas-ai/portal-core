@@ -506,8 +506,11 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
 
   // Floating sidebar: collapse/expand, [ key, hover peek while collapsed.
   (function () {
-    var toggle = document.getElementById('portal-nav-toggle');
-    if (!toggle || !sidebar) return;
+    const toggleEl = document.getElementById('portal-nav-toggle');
+    if (!toggleEl || !sidebar) return;
+    // Constants keep their non-null type inside the functions below.
+    const toggle: HTMLElement = toggleEl;
+    const panel: HTMLElement = sidebar;
     var root = document.documentElement;
     var KEY = 'portal-nav-collapsed';
     function isCollapsed() { return root.hasAttribute('data-nav-collapsed'); }
@@ -517,9 +520,9 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
       toggle.setAttribute('aria-expanded', String(!c));
       if (label) { toggle.setAttribute('aria-label', label); toggle.setAttribute('title', label + ' ( [ )'); }
     }
-    function setCollapsed(c) {
+    function setCollapsed(c: boolean) {
       if (c) root.setAttribute('data-nav-collapsed', ''); else root.removeAttribute('data-nav-collapsed');
-      sidebar.classList.remove('portal-sidebar--peek');
+      panel.classList.remove('portal-sidebar--peek');
       try { localStorage.setItem(KEY, c ? '1' : '0'); } catch (e) {}
       sync();
     }
@@ -527,19 +530,19 @@ window._linkedin_data_partner_ids.push(_linkedin_partner_id);
     toggle.addEventListener('click', function () { setCollapsed(!isCollapsed()); });
     document.addEventListener('keydown', function (e) {
       if (e.key !== '[' || e.ctrlKey || e.metaKey || e.altKey) return;
-      var el = document.activeElement;
+      var el = document.activeElement as HTMLElement | null;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
       if (window.innerWidth < 768) return;
       setCollapsed(!isCollapsed());
     });
-    function peek(on) {
+    function peek(on: boolean) {
       if (!isCollapsed()) return;
-      sidebar.classList.toggle('portal-sidebar--peek', on);
+      panel.classList.toggle('portal-sidebar--peek', on);
     }
-    sidebar.addEventListener('mouseenter', function () { peek(true); });
-    sidebar.addEventListener('mouseleave', function () { peek(false); });
-    sidebar.addEventListener('focusin', function () { peek(true); });
-    sidebar.addEventListener('focusout', function (e) { if (!sidebar.contains(e.relatedTarget)) peek(false); });
+    panel.addEventListener('mouseenter', function () { peek(true); });
+    panel.addEventListener('mouseleave', function () { peek(false); });
+    panel.addEventListener('focusin', function () { peek(true); });
+    panel.addEventListener('focusout', function (e) { if (!panel.contains(e.relatedTarget as Node | null)) peek(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') peek(false); });
   })();
 
